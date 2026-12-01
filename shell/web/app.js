@@ -1,0 +1,341 @@
+// Founder AI OS shell, front-end. Vanilla ES module on the workspace theme of the UI kit (/ui-kit/werkruimte.css).
+// The sidebar is the folder tree of the OS: groups, parts from modules.json, their sections. Nothing is posted or sent.
+import { icon, illustration } from '/ui-kit/werkruimte/icons.js';
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+async function api(url, opts) {
+  const r = await fetch(url, opts && opts.body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, ...opts, body: JSON.stringify(opts.body) } : opts);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || `Request failed (${r.status})`);
+  return j;
+}
+function toast(title, text = '') {
+  const t = document.createElement('div');
+  t.className = 'wr-toast fa-toast';
+  t.setAttribute('role', 'status');
+  t.innerHTML = `${illustration('plane')}<div><b>${esc(title)}</b>${text ? `<span>${esc(text)}</span>` : ''}</div>`;
+  document.body.append(t);
+  setTimeout(() => t.remove(), 4200);
+}
+
+// ---------- tiny markdown renderer (escapes everything first; no raw HTML from files) ----------
+function md(src) {
+  const lines = String(src || '').replace(/^---\n[\s\S]*?\n---\n?/, '').split('\n');
+  const inline = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|\W)_([^_]+)_(?=\W|$)/g, '$1<em>$2</em>').replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<span class="fa-link" title="$2">$1</span>');
+  let out = '', list = null, table = null, code = null;
+  const close = () => { if (list) { out += `</${list}>`; list = null; } if (table) { out += '</tbody></table></div>'; table = null; } };
+  for (const raw of lines) {
+    const l = raw.replace(/\s+$/, '');
+    if (code !== null) { if (l.startsWith('```')) { out += `<pre><code>${esc(code)}</code></pre>`; code = null; } else code += (code ? '\n' : '') + raw; continue; }
+    if (l.startsWith('```')) { close(); code = ''; continue; }
+    if (/^<!--.*-->$/.test(l.trim())) continue;
+    let m;
+    if ((m = /^(#{1,4})\s+(.*)$/.exec(l))) { close(); const n = Math.min(m[1].length + 1, 5); out += `<h${n}>${inline(m[2])}</h${n}>`; continue; }
+    if (/^\|.*\|$/.test(l.trim())) {
+      const cells = l.trim().slice(1, -1).split('|').map((c) => c.trim());
+      if (cells.every((c) => /^:?-{2,}:?$/.test(c))) continue;
+      if (!table) { close(); out += `<div class="fa-tbl"><table><thead><tr>${cells.map((c) => `<th>${inline(c)}</th>`).join('')}</tr></thead><tbody>`; table = true; }
+      else out += `<tr>${cells.map((c) => `<td>${inline(c)}</td>`).join('')}</tr>`;
+      continue;
+    }
+    if ((m = /^\s*([-*]|\d+\.)\s+(.*)$/.exec(l))) { const kind = /\d/.test(m[1]) ? 'ol' : 'ul'; if (table) close(); if (list !== kind) { if (list) out += `</${list}>`; out += `<${kind}>`; list = kind; } out += `<li>${inline(m[2])}</li>`; continue; }
+    if (!l.trim()) { close(); continue; }
+    if (l.startsWith('>')) { close(); out += `<blockquote>${inline(l.replace(/^>\s?/, ''))}</blockquote>`; continue; }
+    close(); out += `<p>${inline(l)}</p>`;
+  }
+  close();
+  return out;
+}
+
+// ---------- state ----------
+let S = null;
+const GROUPS = [
+  { id: 'home', name: 'Home', os: 'home' },
+  { id: 'brain', name: 'Brain', os: 'brain' },
+  { id: 'marketing', name: 'Marketing', os: 'marketing' },
+  { id: 'operations', name: 'Operations', os: 'operations' },
+];
+const SECTION_ICON = { today: 'today', approve: 'approvals', rhythm: 'calendar', overview: 'dashboard', knowledge: 'knowledge', wiki: 'notes', proposals: 'proposals', capture: 'plus', app: 'board', playbook: 'library' };
+const PART_ICON = { home: 'home', brain: 'brain', content: 'content', ads: 'ads', sales: 'sales', projects: 'projects', finance: 'finance' };
+const closed = new Set(JSON.parse((() => { try { return localStorage.getItem('faios-closed') || '[]'; } catch { return '[]'; } })()));
+const saveClosed = () => { try { localStorage.setItem('faios-closed', JSON.stringify([...closed])); } catch {} };
+
+function route() {
+  const h = location.hash.replace(/^#\/?/, '') || 'home/today';
+  const [path, q] = h.split('?');
+  const [part, section] = path.split('/');
+  return { part, section: section || '', params: new URLSearchParams(q || '') };
+}
+const go = (h) => { location.hash = `#/${h}`; };
+
+// ---------- shell ----------
+function sidebar() {
+  const r = route();
+  const mods = S.modules.filter((m) => m.enabled);
+  const nav = (href, ic, label, active, extra = '') => `<a class="wr-nav${active ? ' wr-active' : ''}" href="#/${href}"${active ? ' aria-current="page"' : ''}>${icon(ic)}<span>${esc(label)}</span>${extra}</a>`;
+  const tree = GROUPS.map((g) => {
+    const parts = mods.filter((m) => m.group === g.id);
+    if (!parts.length) return '';
+    const body = parts.map((m) => {
+      const secs = m.sections || [];
+      if (m.group === 'home' || m.group === 'brain') return secs.map((s) => nav(`${m.id}/${s.id}`, SECTION_ICON[s.id] || 'list', s.name, r.part === m.id && r.section === s.id)).join('');
+      const isOpen = !closed.has(`part:${m.id}`);
+      const label = m.agent === 'basic' ? 'basic' : m.agent;
+      return `<div class="wr-disc${isOpen ? '' : ' wr-closed'}" data-part="${esc(m.id)}">
+        <button class="wr-nav fa-disc" type="button" aria-expanded="${isOpen}" data-toggle="part:${esc(m.id)}">${icon('chevron', 'wr-tw')}${icon(PART_ICON[m.id] || 'board')}<span>${esc(m.name)}</span><span class="fa-label">${esc(label)}</span></button>
+        <div class="wr-sub">${secs.map((s) => nav(`${m.id}/${s.id}`, SECTION_ICON[s.id] || 'list', s.name, r.part === m.id && r.section === s.id)).join('')}</div></div>`;
+    }).join('');
+    const gOpen = !closed.has(`grp:${g.id}`);
+    return `<div class="wr-grp${gOpen ? '' : ' wr-closed'}"><button class="wr-grp-head" type="button" aria-expanded="${gOpen}" data-toggle="grp:${g.id}"><span class="wr-os-dot" style="background:var(--wr-os-${g.os}-soft);color:var(--wr-os-${g.os})">${icon(g.os)}</span><span>${g.name}</span>${icon('chevron', 'wr-caret')}</button><div class="wr-grp-body">${body}</div></div>`;
+  }).join('');
+  const theme = document.documentElement.getAttribute('data-theme');
+  return `<aside class="wr-side" aria-label="Founder AI OS">
+    <div class="wr-ws"><span class="wr-ws-mark">${icon('agents')}</span><div><div class="wr-ws-name">${esc(S.company.name || 'Your company')}</div><div class="wr-ws-sub">Founder AI OS ${esc(S.version)}</div></div><button class="wr-iconbtn fa-menu" type="button" aria-label="Menu" aria-expanded="false" data-menu>${icon('list')}</button></div>
+    <nav class="wr-tree">${tree}
+      <div class="wr-grp"><button class="wr-grp-head" type="button" data-toggle="grp:playbook"><span class="wr-os-dot" style="background:var(--wr-moss-soft);color:var(--wr-moss)">${icon('library')}</span><span>Playbook</span>${icon('chevron', 'wr-caret')}</button>
+        <div class="wr-grp-body">${nav('playbook/skills', 'agents', 'Skills and agents', r.part === 'playbook' && r.section !== 'context' && r.section !== 'docs')}${nav('playbook/context', 'knowledge', 'Context', r.part === 'playbook' && r.section === 'context')}${nav('playbook/docs', 'notes', 'Docs', r.part === 'playbook' && r.section === 'docs')}</div></div>
+    </nav>
+    <div class="wr-side-foot">
+      ${nav('settings/integrations', 'settings', 'Settings', r.part === 'settings')}
+      <button class="wr-nav fa-theme" type="button" role="switch" aria-checked="${theme === 'dark'}" data-theme-toggle>${icon(theme === 'dark' ? 'moon' : 'sun')}<span>${theme === 'dark' ? 'Dark' : 'Light'}</span><kbd>Shift D</kbd></button>
+      <p class="fa-foot">by byrobxAI · runs on this computer</p>
+    </div></aside>`;
+}
+
+function head(os, ic, title, sub, extra = '') {
+  return `<div class="wr-p-icon" style="background:var(--wr-os-${os}-soft);color:var(--wr-os-${os})">${icon(ic)}</div>
+    <h1 class="wr-p-title">${esc(title)}</h1>${sub ? `<p class="wr-p-sub">${esc(sub)}</p>` : ''}
+    <div class="wr-p-props"><span>${icon('calendar', 'wr-ic-sm')}${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</span>${extra}</div>`;
+}
+const empty = (ill, text) => `<div class="wr-empty fa-empty">${illustration(ill)}<p>${esc(text)}</p></div>`;
+const sec = (title, n, more = '') => `<div class="wr-sec-head"><h2>${esc(title)}</h2>${n !== undefined && n !== '' ? `<span class="wr-n">${esc(n)}</span>` : ''}${more}</div>`;
+
+// ---------- views ----------
+const VIEWS = {};
+
+VIEWS['home/today'] = async (main) => {
+  const t = await api('/api/today');
+  const q = t.queue;
+  main.innerHTML = head('home', 'today', 'Today', `Waiting for you: ${q.count}. Delivered in the last 7 days: ${t.delivered.length}.`) +
+    `<div class="wr-stats fa-stats">
+      ${stat('Waiting for you', q.count, 'approvals')}${stat('Tasks', q.per_source.task, 'tasks')}${stat('Proposals', q.per_source.proposal, 'proposals')}${stat('Posts ready', q.per_source.post, 'content')}
+    </div>` +
+    sec('Waiting for you', q.count, `<a class="wr-more" href="#/${'home'}/approve">Open Approve</a>`) +
+    (q.items.length ? `<div class="wr-approve-grid">${q.items.slice(0, 6).map((i) => card(i)).join('')}</div>` : empty('flag', 'Nothing waits for you. A clear desk.')) +
+    `<div class="wr-two fa-two">
+      <section class="wr-card fa-pad">${sec('Delivered, last 7 days', t.delivered.length)}${t.delivered.length ? `<ul class="fa-list">${t.delivered.map((d) => `<li><b>${esc(d.task)}</b><small>${esc(d.date)} · ${esc(d.worker)} · ${esc(d.status)}</small></li>`).join('')}</ul>` : `<p class="wr-muted">Nothing logged yet. Send work with <code>/task</code> in Claude Code.</p>`}</section>
+      <section class="wr-card fa-pad">${sec('Brain')}<ul class="fa-list"><li><b>${t.brain.pages} pages in knowledge</b><small>${t.brain.with_placeholders ? `${t.brain.with_placeholders} still empty. Run /start inside company-brain/.` : 'All filled in.'}</small></li><li><b>Last weekly review</b><small>${esc(t.brain.last_weekly_review || 'None yet. Run /week review on Friday.')}</small></li></ul></section>
+    </div>`;
+};
+const stat = (label, n, ic) => `<div class="wr-card fa-stat"><span class="fa-stat-ic">${icon(ic)}</span><b>${esc(n)}</b><span>${esc(label)}</span></div>`;
+const SOURCE = { task: ['review', 'Task'], proposal: ['idea', 'Proposal'], post: ['sched', 'Post'] };
+function card(i, actions = false) {
+  const [st, label] = SOURCE[i.source] || ['none', i.source];
+  const acts = actions && i.source === 'task'
+    ? `<button class="wr-btn wr-btn-primary" type="button" data-done="${esc(i.id)}">${icon('check', 'wr-ic-sm')}Done</button><button class="wr-btn wr-btn-ghost" type="button" data-back="${esc(i.id)}">Send back</button>`
+    : `<span class="wr-muted fa-small">${esc(i.action || '')}</span>`;
+  return `<article class="wr-card wr-hov wr-ap" data-id="${esc(i.id)}"><div class="wr-ap-top"><span class="wr-pill wr-st-${st}">${label}</span><span class="wr-tag">${icon('calendar')}${esc(i.date || 'no date')}</span></div>
+    <h3>${esc(i.title)}</h3>${i.path ? `<p><code>${esc(i.path)}</code></p>` : ''}<div class="wr-ap-foot">${acts}</div></article>`;
+}
+
+VIEWS['home/approve'] = async (main) => {
+  const t = await api('/api/today');
+  const items = t.queue.items;
+  main.innerHTML = head('home', 'approvals', 'Approve', 'One queue for everything that waits for you. Done or send back sets the status of a task. Nothing is sent or published.') +
+    sec('In the queue', items.length) +
+    (items.length ? `<div class="wr-approve-grid">${items.map((i) => card(i, !S.demo)).join('')}</div>` : empty('tea', 'The queue is empty. New results from /task land here.')) +
+    `<p class="wr-muted fa-note">Proposals are approved inside <code>company-brain/</code> with <code>/approve</code>. Posts are approved in the Content app.</p>`;
+  main.onclick = async (e) => {
+    const b = e.target.closest('[data-done],[data-back]');
+    if (!b) return;
+    const id = b.dataset.done || b.dataset.back, action = b.dataset.done ? 'done' : 'back';
+    const note = action === 'back' ? prompt('What should change? (one line, optional)') ?? null : '';
+    if (note === null) return;
+    try { await api('/api/approve', { body: { id, action, note } }); b.closest('.wr-ap').classList.add('wr-leaving'); toast(action === 'done' ? 'Marked as done' : 'Sent back'); setTimeout(render, 450); }
+    catch (err) { toast('Not changed', err.message); }
+  };
+};
+
+VIEWS['home/rhythm'] = async (main) => {
+  main.innerHTML = head('home', 'calendar', 'Week and month', 'One rhythm with five words. You run it in Claude Code, in the root folder of Founder AI OS. This app shows the result.') +
+    `<div class="fa-tbl wr-card"><table><thead><tr><th>Command</th><th>When</th><th>What happens</th></tr></thead><tbody>
+      <tr><td><code>/today</code></td><td>every morning</td><td>Mission Control page plus a five-point briefing</td></tr>
+      <tr><td><code>/week plan</code></td><td>Monday</td><td>your goals become at most eight tasks, sent out after your yes</td></tr>
+      <tr><td><code>/week review</code></td><td>Friday</td><td>what was delivered, what waits, three priorities for next week</td></tr>
+      <tr><td><code>/month review</code> · <code>/month plan</code></td><td>first working day</td><td>the month next to your goals, three priorities</td></tr>
+      <tr><td><code>/approve</code></td><td>any time</td><td>one queue for task results, brain proposals and posts</td></tr>
+      <tr><td><code>/task</code></td><td>any time</td><td>one piece of work to the right worker, with a log</td></tr>
+    </tbody></table></div>`;
+};
+
+let brainCache = null;
+const brainData = async () => (brainCache = await api('/api/brain'));
+VIEWS['brain/overview'] = async (main) => {
+  const b = await brainData();
+  const k = b.pages.filter((p) => p.folder === 'knowledge'), w = b.pages.filter((p) => p.folder === 'wiki');
+  const emptyN = k.filter((p) => p.status === 'empty').length;
+  main.innerHTML = head('brain', 'brain', 'Brain', 'The memory of your company, in plain markdown files in company-brain/. Claude proposes changes, you approve them.') +
+    `<div class="wr-stats fa-stats">${stat('Knowledge pages', k.length, 'knowledge')}${stat('Still empty', emptyN, 'flag')}${stat('Wiki pages', w.length, 'notes')}${stat('Open proposals', b.proposals.length, 'proposals')}</div>` +
+    (emptyN ? `<div class="wr-card fa-pad fa-callout">${illustration('sprout')}<div><b>Fill in your brain first</b><p>${emptyN} knowledge pages still have placeholders. Open Claude Code in <code>company-brain/</code> and run <code>/start</code>: it asks about your company and writes the pages for your approval.</p></div></div>` : '') +
+    sec('Brand core') + pageList(k.filter((p) => p.path.startsWith('knowledge/brand-core/')));
+};
+function pageList(pages) {
+  if (!pages.length) return empty('box', 'No pages here yet.');
+  return `<div class="wr-card fa-rows">${pages.map((p) => `<a class="fa-row" href="#/brain/page?path=${encodeURIComponent(p.path)}">${icon('notes')}<span><b>${esc(p.title)}</b><small>${esc(p.path)}</small></span><span class="wr-pill ${p.status === 'empty' ? 'wr-st-idea' : 'wr-st-done'}">${p.status === 'empty' ? 'Empty' : 'Filled'}</span></a>`).join('')}</div>`;
+}
+VIEWS['brain/knowledge'] = async (main) => { const b = await brainData(); main.innerHTML = head('brain', 'knowledge', 'Knowledge', 'What is true about your company. Folder: company-brain/knowledge/.') + pageList(b.pages.filter((p) => p.folder === 'knowledge')); };
+VIEWS['brain/wiki'] = async (main) => { const b = await brainData(); main.innerHTML = head('brain', 'notes', 'Wiki', 'Clients, people, projects, meetings, processes and decisions. Folder: company-brain/wiki/.') + pageList(b.pages.filter((p) => p.folder === 'wiki' || p.folder === 'raw')); };
+VIEWS['brain/proposals'] = async (main) => {
+  const b = await brainData();
+  main.innerHTML = head('brain', 'proposals', 'Proposals', 'Changes to the brain wait here for your yes. Approve them in Claude Code inside company-brain/ with /approve.') +
+    (b.proposals.length ? `<div class="wr-approve-grid">${b.proposals.map((p) => `<a class="wr-card wr-hov wr-ap" href="#/brain/page?path=${encodeURIComponent(p.path)}"><div class="wr-ap-top"><span class="wr-pill wr-st-idea">Proposal</span><span class="wr-tag">${icon('calendar')}${esc(p.date || 'no date')}</span></div><h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p>${p.target ? `<div class="wr-ap-foot"><code>${esc(p.target)}</code></div>` : ''}</a>`).join('')}</div>` : empty('tea', 'No open proposals.'));
+};
+VIEWS['brain/page'] = async (main) => {
+  const p = route().params.get('path');
+  const f = await api(`/api/file?base=brain&path=${encodeURIComponent(p)}`);
+  main.innerHTML = `<p class="fa-crumbs"><a href="#/brain/overview">Brain</a> / ${esc(f.path)}</p><article class="wr-card fa-doc">${md(f.text)}</article>`;
+};
+VIEWS['brain/capture'] = async (main) => {
+  main.innerHTML = head('brain', 'plus', 'Capture', 'Write down what you know, heard or decided. It lands as a raw note in company-brain/raw/. Run /process inside company-brain/ to turn notes into proposals.') +
+    `<form class="wr-card fa-pad fa-form" id="cap"><label for="cap-t">Note</label><textarea id="cap-t" rows="8" placeholder="A client asked for a monthly report instead of weekly. We said yes from January."></textarea>
+     <div><button class="wr-btn wr-btn-primary" type="submit">${icon('plus', 'wr-ic-sm')}Save note</button></div></form>`;
+  $('#cap', main).onsubmit = async (e) => {
+    e.preventDefault();
+    try { const r = await api('/api/capture', { body: { text: $('#cap-t', main).value } }); $('#cap-t', main).value = ''; toast('Saved', r.path); }
+    catch (err) { toast('Not saved', err.message); }
+  };
+};
+
+// app parts (Content, Ads): start and show inside the page
+async function appView(main, id) {
+  const m = S.modules.find((x) => x.id === id);
+  const st = m.status || {};
+  main.classList.add('fa-full');
+  const frame = (port) => `<div class="fa-appbar"><span>${icon(PART_ICON[id] || 'board', 'wr-ic-sm')} ${esc(m.name)} · localhost:${port}</span><a class="wr-tbtn" href="http://localhost:${port}" target="_blank" rel="noopener">${icon('share', 'wr-ic-sm')}Open in its own tab</a></div><iframe class="fa-frame" src="http://localhost:${port}" title="${esc(m.name)}"></iframe>`;
+  if (st.running) { main.innerHTML = frame(st.port); return; }
+  main.classList.remove('fa-full');
+  main.innerHTML = head('marketing', PART_ICON[id] || 'board', m.name, `${m.name} is its own app in ${m.path}. Start it here, or run npm start in that folder.`) +
+    `<div class="wr-card fa-pad fa-callout">${illustration('sprout')}<div><b>${esc(m.name)} is not running</b><p>Port ${st.port}. ${S.demo && !st.demo ? 'This app has no demo mode: start Founder AI OS without --demo to use it.' : 'Your files stay in this folder. Nothing is posted.'}</p><button class="wr-btn wr-btn-primary" type="button" id="start">${icon('bolt', 'wr-ic-sm')}Start ${esc(m.name)}</button></div></div>`;
+  $('#start', main).onclick = async (e) => {
+    e.target.disabled = true; e.target.textContent = 'Starting...';
+    try { await api(`/api/apps/${id}/start`, { method: 'POST' }); S = await api('/api/state'); render(); }
+    catch (err) { toast('Did not start', err.message); e.target.disabled = false; e.target.textContent = `Start ${m.name}`; }
+  };
+}
+
+let pbCache = null;
+async function partPlaybook(main, id) {
+  const pb = pbCache || (pbCache = await api('/api/playbook'));
+  const m = S.modules.find((x) => x.id === id);
+  const g = pb.groups.find((x) => x.id === id) || { skills: [], where: `${m.path}skills/` };
+  main.innerHTML = head('marketing', 'library', `${m.name} playbook`, `What the agents know and can do for ${m.name}. Skills live in ${g.where}; an agent pack adds its own in packs/.`) +
+    sec('Skills', g.skills.length) + skillCards(g.skills) +
+    `<p class="wr-muted fa-note">Context files (pillars, tone of voice, audience, offer) are edited in the app itself, under Playbook.</p>`;
+}
+const skillCards = (skills) => (skills.length ? `<div class="wr-approve-grid">${skills.map((s) => `<article class="wr-card wr-ap"><div class="wr-ap-top"><b class="fa-skill">${esc(s.name)}</b><span class="wr-pill ${s.label === 'basic' ? 'wr-st-none' : 'wr-st-done'}">${esc(s.label)}</span></div><p>${esc(s.description)}</p><div class="wr-ap-foot"><code>${esc(s.path)}</code></div></article>`).join('')}</div>` : empty('box', 'No skills here.'));
+
+VIEWS['playbook/skills'] = async (main) => {
+  const pb = pbCache = await api('/api/playbook');
+  main.innerHTML = head('home', 'agents', 'Skills and agents', 'Everything the Chief of Staff, the operator and the apps can do, read from the skill folders. Same names as on disk.') +
+    sec('Agents', pb.agents.length) + `<div class="wr-approve-grid">${pb.agents.map((a) => `<article class="wr-card wr-ap"><div class="wr-ap-top"><b class="fa-skill">${esc(a.name)}</b><span class="wr-pill wr-st-none">basic</span></div><p>${esc(a.description)}</p><div class="wr-ap-foot"><code>${esc(a.path)}</code></div></article>`).join('')}</div>` +
+    pb.groups.map((g) => sec(g.name, g.skills.length, `<span class="wr-more"><code>${esc(g.where)}</code></span>`) + skillCards(g.skills)).join('');
+};
+VIEWS['playbook/context'] = async (main) => {
+  const pb = pbCache = await api('/api/playbook');
+  main.innerHTML = head('brain', 'knowledge', 'Context', 'The brand core every agent reads first: company, offer, audience, voice, market. Folder: company-brain/knowledge/brand-core/.') + pageList(pb.context);
+};
+VIEWS['playbook/docs'] = async (main) => {
+  const pb = pbCache = await api('/api/playbook');
+  const p = route().params.get('path');
+  if (p) { const f = await api(`/api/file?path=${encodeURIComponent(p)}`); main.innerHTML = `<p class="fa-crumbs"><a href="#/playbook/docs">Docs</a> / ${esc(f.path)}</p><article class="wr-card fa-doc">${md(f.text)}</article>`; return; }
+  main.innerHTML = head('home', 'notes', 'Docs', 'How Founder AI OS and its apps work.') +
+    `<div class="wr-card fa-rows">${pb.docs.map((d) => `<a class="fa-row" href="#/playbook/docs?path=${encodeURIComponent(d.path)}">${icon('notes')}<span><b>${esc(d.name)}</b><small>${esc(d.path)}</small></span></a>`).join('')}</div>`;
+};
+
+VIEWS['settings/integrations'] = async (main) => {
+  const [it] = await Promise.all([api('/api/integrations')]);
+  const theme = document.documentElement.getAttribute('data-theme');
+  main.innerHTML = head('operations', 'settings', 'Settings', 'Integrations, parts and appearance. Keys are stored in local files that git ignores.') +
+    sec('Integrations', it.items.length) +
+    `<div class="wr-card fa-rows">${it.items.map((i) => `<div class="fa-row"><span class="fa-dot ${i.on ? 'on' : ''}" aria-hidden="true"></span><span><b>${esc(i.name)}</b><small>${esc(i.detail)}</small></span><span class="wr-pill ${i.on ? 'wr-st-done' : 'wr-st-none'}">${i.on ? (i.kind === 'Runtime' ? 'Found' : 'Connected') : i.kind === 'Optional' ? 'Not set' : 'Missing'}</span></div>`).join('')}</div>` +
+    sec('Parts', '', `<span class="wr-more">modules.json</span>`) +
+    `<div class="wr-card fa-rows">${S.modules.map((m) => `<label class="fa-row"><span>${icon(PART_ICON[m.id] || 'board')}</span><span><b>${esc(m.name)}</b><small>${esc(m.path)} · agent: ${esc(m.agent)}</small></span>${m.group === 'home' || m.group === 'brain' ? '<span class="wr-muted fa-small">always on</span>' : `<input type="checkbox" role="switch" data-mod="${esc(m.id)}" ${m.enabled ? 'checked' : ''} ${S.demo ? 'disabled' : ''}>`}</label>`).join('')}</div>` +
+    sec('Appearance') +
+    `<div class="wr-card fa-pad" role="radiogroup" aria-label="Theme"><div class="wr-seg fa-seg"><button type="button" role="radio" aria-checked="${theme !== 'dark'}" data-set-theme="light">${icon('sun', 'wr-ic-sm')}Light</button><button type="button" role="radio" aria-checked="${theme === 'dark'}" data-set-theme="dark">${icon('moon', 'wr-ic-sm')}Dark</button></div><p class="wr-muted fa-small">Shortcut: Shift + D. Remembered in this browser.</p></div>`;
+  main.onchange = async (e) => {
+    const c = e.target.closest('[data-mod]'); if (!c) return;
+    try { await api('/api/modules', { body: { id: c.dataset.mod, enabled: c.checked } }); S = await api('/api/state'); render(); }
+    catch (err) { toast('Not changed', err.message); c.checked = !c.checked; }
+  };
+  main.onclick = (e) => { const b = e.target.closest('[data-set-theme]'); if (b) setTheme(b.dataset.setTheme); };
+};
+
+// ---------- setup wizard ----------
+function wizard() {
+  const marketing = S.modules.filter((m) => m.group === 'marketing' || m.group === 'operations');
+  document.getElementById('app').innerHTML = `<main class="fa-wizard"><div class="wr-card fa-wiz">
+    <div class="wr-p-icon" style="background:var(--wr-moss-soft);color:var(--wr-moss)">${icon('agents')}</div>
+    <h1 class="wr-p-title">Set up Founder AI OS</h1>
+    <p class="wr-p-sub">Four questions. Your answers go into a raw note in your brain; <code>/start</code> in Claude Code turns them into pages. Nothing leaves this computer.</p>
+    <form id="wiz" class="fa-form">
+      <label for="w-name">Company name</label><input id="w-name" required autocomplete="organization">
+      <label for="w-one">What you do, in one line</label><input id="w-one" placeholder="We roast coffee and sell it online and in our coffee bar.">
+      <label for="w-aud">Who you do it for</label><input id="w-aud" placeholder="Home brewers and small offices in our region.">
+      <label for="w-goal">Your goal for the next 90 days</label><input id="w-goal">
+      <fieldset><legend>Parts to switch on</legend>${marketing.map((m) => `<label class="fa-check"><input type="checkbox" value="${esc(m.id)}" checked> ${esc(m.name)}</label>`).join('')}</fieldset>
+      <p class="fa-err" id="w-err" role="alert"></p>
+      <div class="fa-wiz-acts"><button class="wr-btn wr-btn-primary" type="submit">Start</button><span class="wr-muted fa-small">Want to look around first? Run <code>npm run demo</code> for a made-up company.</span></div>
+    </form></div></main>`;
+  $('#w-name').focus();
+  $('#wiz').onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await api('/api/setup', { body: { company: $('#w-name').value, oneLine: $('#w-one').value, audience: $('#w-aud').value, goal: $('#w-goal').value, modules: [...document.querySelectorAll('#wiz fieldset input:checked')].map((i) => i.value) } });
+      S = await api('/api/state'); go('home/today'); render();
+    } catch (err) { $('#w-err').textContent = err.message; }
+  };
+}
+
+// ---------- theme ----------
+function setTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  try { localStorage.setItem('faios-theme', t); } catch {}
+  render();
+}
+document.addEventListener('keydown', (e) => {
+  if (e.shiftKey && e.key.toLowerCase() === 'd' && !e.metaKey && !e.ctrlKey && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) {
+    setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  }
+});
+
+// ---------- render ----------
+async function render() {
+  if (!S.onboarded) return wizard();
+  const r = route();
+  const root = document.getElementById('app');
+  root.innerHTML = `<div class="wr-shell">${sidebar()}<main class="wr-main"><div class="wr-topbar"><div class="wr-crumbs"><b>${esc(S.company.name || 'Founder AI OS')}</b></div><div class="wr-top-actions">${S.demo ? '<span class="wr-demo-chip">Demo · made-up company, read-only</span>' : ''}</div></div><div class="wr-page" id="view"></div></main></div>`;
+  root.querySelector('.wr-side').onclick = (e) => {
+    const t = e.target.closest('[data-toggle]');
+    if (t) { const k = t.dataset.toggle; closed.has(k) ? closed.delete(k) : closed.add(k); saveClosed(); t.parentElement.classList.toggle('wr-closed'); t.setAttribute('aria-expanded', !closed.has(k)); return; }
+    const mb = e.target.closest('[data-menu]');
+    if (mb) { const open = root.querySelector('.wr-side').classList.toggle('fa-open'); mb.setAttribute('aria-expanded', open); return; }
+    if (e.target.closest('[data-theme-toggle]')) setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  };
+  const main = $('#view');
+  const key = `${r.part}/${r.section}`;
+  try {
+    if (VIEWS[key]) await VIEWS[key](main);
+    else if (r.section === 'app' && S.modules.some((m) => m.id === r.part && m.app)) await appView(main, r.part);
+    else if (r.section === 'playbook' && S.modules.some((m) => m.id === r.part)) await partPlaybook(main, r.part);
+    else if (r.part === 'playbook') await VIEWS['playbook/skills'](main);
+    else if (r.part === 'settings') await VIEWS['settings/integrations'](main);
+    else await VIEWS['home/today'](main);
+  } catch (err) {
+    main.innerHTML = empty('box', err.message);
+  }
+  document.title = `${(main.querySelector('h1')?.textContent || 'Founder AI OS')} · Founder AI OS`;
+}
+window.addEventListener('hashchange', () => { pbCache = null; render(); });
+S = await api('/api/state');
+render();

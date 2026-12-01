@@ -1,0 +1,64 @@
+filters:
+  and:
+    - file.ext == "md"
+    - '!file.inFolder("templates")'
+    - '!file.inFolder(".claude")'
+views:
+  - type: table
+    name: Out of date
+    filters:
+      and:
+        - note.status == "current"
+        - date(note["review-by"]) < today()
+    order:
+      - file.name
+      - owner
+      - review-by
+      - file.folder
+  - type: table
+    name: No owner
+    filters:
+      and:
+        - file.inFolder("knowledge") || file.inFolder("wiki")
+        - '!file.inFolder("wiki/Meetings")'
+        - note.owner.isEmpty()
+        - file.name != "README"
+    order:
+      - file.name
+      - file.folder
+      - status
+  - type: table
+    name: Open proposals
+    filters:
+      and:
+        - file.inFolder("proposals")
+        - '!file.inFolder("proposals/done")'
+        - note.type == "proposal"
+    order:
+      - file.name
+      - target
+      - owner
+      - date
+  - type: table
+    name: Decisions
+    filters:
+      and:
+        - note.type == "decision"
+    order:
+      - id
+      - file.name
+      - status
+      - decided-on
+      - owner
+  - type: table
+    name: Unprocessed sources
+    filters:
+      and:
+        - file.inFolder("raw")
+        - '!file.inFolder("raw/Archive")'
+        - note.processed != true
+    order:
+      - file.name
+      - domain
+      - date
+      - source-type

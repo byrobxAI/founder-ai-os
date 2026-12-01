@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Write(company-brain/output/**)",
+      "Write(company-brain/proposals/**)",
+      "Edit(company-brain/output/**)",
+      "Bash(python3 tools/mission_control.py:*)",
+      "Bash(python3 .claude/skills/task/scripts/dispatch.py:*)",
+      "Bash(ls:*)",
+      "Bash(find:*)"
+    ],
+    "deny": [
+      "Bash(git push:*)",
+      "Bash(rm -rf:*)",
+      "Bash(sudo:*)",
+      "Read(./**/.env)",
+      "Read(./**/.env.*)"
+    ]
+  }
+}

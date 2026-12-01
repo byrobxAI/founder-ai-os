@@ -1,0 +1,170 @@
+/* Content OS, workspace theme layer on top of the interface kit (/kit/kit.css), since v1.3 (2026-12-01).
+   Same tokens as the kit's workspace theme (/kit/werkruimte.css): white cards on warm paper, a large page icon with a
+   serif italic title, soft status pills, own line icons. Built on the A1 colours: paper, ink, one action colour (moss).
+   Light is the default. Dark is the switch: warm charcoal, cream ink, light moss.
+   Fonts are included in /fonts (SIL Open Font License, see fonts/OFL-*.txt): Hanken Grotesk for everything,
+   Newsreader italic for accent lines. One token switches the font: --a1-sans. */
+
+@font-face { font-family: "Hanken Grotesk"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("/fonts/hanken-grotesk-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Hanken Grotesk"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("/fonts/hanken-grotesk-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Newsreader"; font-style: italic; font-weight: 200 800; font-display: swap; src: url("/fonts/newsreader-latin-opsz-italic.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Newsreader"; font-style: italic; font-weight: 200 800; font-display: swap; src: url("/fonts/newsreader-latin-ext-opsz-italic.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+:root {
+  --a1-sans: "Hanken Grotesk";
+  --a1-serif: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --a1-f: var(--a1-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --a1-r-lg: 16px; --a1-r-md: 12px; --a1-r-sm: 8px;
+  --a1-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --a1-ease: cubic-bezier(.2, .8, .2, 1);
+}
+
+/* ---------- light = A1 ---------- */
+:root, :root[data-theme="light"] {
+  --a1-paper: #F4EFE6; --a1-paper-2: #EDE6DA; --a1-sheet: #FFFEFB; --a1-white: #FFFEFB; --a1-card-2: #FAF6EF;
+  --a1-line: #E6DDCE; --a1-line-2: #D3C8B5;
+  --a1-ink: #221D17; --a1-ink-2: #4A4339; --a1-ink-3: #6B6254;
+  --a1-moss: #2F5A46; --a1-moss-hover: #274D3B; --a1-moss-ink: #FFFFFF; --a1-moss-soft: #E3EAE1; --a1-moss-select: #D9E3D6;
+  --a1-honey: #B7842F; --a1-mis: #9C3A1F;
+  --a1-scrim: rgba(34, 29, 23, .35);
+  --a1-shadow: 0 1px 2px rgba(60, 44, 24, .05), 0 1px 0 rgba(60, 44, 24, .03);
+  --a1-shadow-lift: 0 2px 4px rgba(60, 44, 24, .05), 0 12px 28px -12px rgba(60, 44, 24, .22);
+  --a1-shadow-up: 0 2px 4px rgba(60, 44, 24, .06), 0 18px 40px -14px rgba(60, 44, 24, .22);
+  --a1-shadow-tab: 0 1px 2px rgba(60, 44, 24, .08);
+  --a1-side-hover: rgba(34, 29, 23, .05);
+  --wr-ill-line: #4A4339; --wr-ill-fill: #F2E8CF; --wr-ill-fill-2: #E3EAE1; --wr-card: #FFFEFB;
+  --a1-st-done-bg: #E3EAE1; --a1-st-done-fg: #2F5A46; --a1-st-idea-bg: #F2E8CF; --a1-st-idea-fg: #6E531A; --a1-st-risk-bg: #F6E0D8; --a1-st-risk-fg: #8A3D26;
+  --a1-c-content: #9C5A3C; --a1-t-content: #F3E3D8;
+  --a1-hatch: #E6DED0;
+  /* AA helpers: field outline 3:1 on a field, honey as text 4.5:1, text on honey and on the error colour, info blue */
+  --a1-field: #8F8574; --a1-honey-text: #7F5A17; --a1-on-honey: #16130F; --a1-on-mis: #FFFFFF;
+  --a1-info: #1F4E79; --a1-info-soft: #DCE8F2;
+  --a1-canvas: #EDE6DA; --a1-dot: #DDD3C2;
+  color-scheme: light;
+  --osk-grond: var(--a1-paper); --osk-grond-2: var(--a1-sheet); --osk-grond-3: var(--a1-paper-2); --osk-grond-4: var(--a1-line);
+  --osk-tekst: var(--a1-ink); --osk-tekst-2: var(--a1-ink-2); --osk-tekst-3: var(--a1-ink-3); --osk-tekst-rgb: 34, 29, 23;
+  --osk-lijn: var(--a1-line); --osk-lijn-sterk: var(--a1-line-2);
+  --osk-pen: var(--a1-moss); --osk-pen-rgb: 47, 90, 70; --osk-ok: var(--a1-moss); --osk-ok-rgb: 47, 90, 70;
+  --osk-mis: var(--a1-mis); --osk-mis-rgb: 156, 58, 31;
+  --osk-schaduw-rgb: 60, 44, 24; --osk-schaduw-k: .45; --osk-glans: rgba(255, 255, 255, .7); --osk-vol-hover: var(--a1-moss-hover);
+  --osk-spikkel-k: 0; --osk-poel-k: 0; --osk-r: var(--a1-r-lg); --osk-side: 248px;
+  --osk-f: var(--a1-f);
+}
+
+/* ---------- dark, derived from A1 ---------- */
+:root[data-theme="dark"] {
+  --a1-paper: #1C1916; --a1-paper-2: #221E1A; --a1-sheet: #2A2520; --a1-white: #2E2924; --a1-card-2: #25211D;
+  --a1-line: #3A342D; --a1-line-2: #4A433A;
+  --a1-ink: #F2ECE2; --a1-ink-2: #D2C9BB; --a1-ink-3: #ADA393;
+  --a1-moss: #9CC9B0; --a1-moss-hover: #B3D8C3; --a1-moss-ink: #16130F; --a1-moss-soft: #263A30; --a1-moss-select: #2E4639;
+  --a1-honey: #D9A957; --a1-mis: #F2A68C;
+  --a1-scrim: rgba(0, 0, 0, .5);
+  --a1-shadow: 0 1px 2px rgba(0, 0, 0, .25);
+  --a1-shadow-lift: 0 2px 4px rgba(0, 0, 0, .3), 0 14px 32px -12px rgba(0, 0, 0, .55);
+  --a1-shadow-up: 0 2px 4px rgba(0, 0, 0, .3), 0 20px 44px -14px rgba(0, 0, 0, .6);
+  --a1-shadow-tab: 0 1px 2px rgba(0, 0, 0, .35);
+  --a1-side-hover: rgba(255, 255, 255, .05);
+  --wr-ill-line: #D2C9BB; --wr-ill-fill: #3A3020; --wr-ill-fill-2: #263A30; --wr-card: #2A2520;
+  --a1-st-done-bg: #263A30; --a1-st-done-fg: #9CC9B0; --a1-st-idea-bg: #3A3020; --a1-st-idea-fg: #E6C98A; --a1-st-risk-bg: #422821; --a1-st-risk-fg: #F2A68C;
+  --a1-c-content: #D9997A; --a1-t-content: #3A2A22;
+  --a1-hatch: #2B2722;
+  --a1-field: #857A6B; --a1-honey-text: #D9A957; --a1-on-honey: #16130F; --a1-on-mis: #16130F;
+  --a1-info: #A9C9E6; --a1-info-soft: #1E3446;
+  --a1-canvas: #171512; --a1-dot: #332E28;
+  color-scheme: dark;
+  --osk-grond: var(--a1-paper); --osk-grond-2: var(--a1-sheet); --osk-grond-3: var(--a1-white); --osk-grond-4: var(--a1-line);
+  --osk-tekst: var(--a1-ink); --osk-tekst-2: var(--a1-ink-2); --osk-tekst-3: var(--a1-ink-3); --osk-tekst-rgb: 242, 236, 226;
+  --osk-lijn: var(--a1-line); --osk-lijn-sterk: var(--a1-line-2);
+  --osk-pen: var(--a1-moss); --osk-pen-rgb: 156, 201, 176; --osk-ok: var(--a1-moss); --osk-ok-rgb: 156, 201, 176;
+  --osk-mis: var(--a1-mis); --osk-mis-rgb: 242, 166, 140;
+  --osk-schaduw-rgb: 0, 0, 0; --osk-schaduw-k: 1; --osk-glans: rgba(255, 255, 255, .03); --osk-vol-hover: var(--a1-moss-hover);
+  --osk-spikkel-k: 0; --osk-poel-k: 0; --osk-r: var(--a1-r-lg); --osk-side: 248px;
+  --osk-f: var(--a1-f);
+}
+
+.osk-btn[hidden] { display: none; }
+
+/* ---------- letters ---------- */
+body.osk { font-family: var(--a1-f); font-size: 16px; line-height: 1.55; letter-spacing: 0; }
+.osk ::selection { background: var(--a1-moss-select); color: var(--a1-ink); }
+.osk :focus-visible { outline: 2px solid var(--a1-moss); outline-offset: 3px; }
+h1 em, h2 em, .a1-accent { font-family: var(--a1-serif); font-style: italic; font-weight: 400; letter-spacing: -.01em; }
+
+/* ---------- ground: flat paper ---------- */
+body.osk::before { background: var(--a1-paper); }
+body.osk::after { display: none; }
+
+/* ---------- app shell: sidebar on paper-2, active item as a white card ---------- */
+.osk-shell { background: linear-gradient(to right, var(--a1-paper-2) var(--osk-side), var(--a1-paper) var(--osk-side)); }
+.osk-side { gap: 26px; padding: 26px 16px 20px; background: var(--a1-paper-2); border-right: 0; }
+.osk-brand b { font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+.osk-brand b::before { background: var(--a1-moss); box-shadow: none; }
+.osk-brand span { color: var(--a1-ink-3); font-size: 13px; }
+.osk-nav a { height: 38px; gap: 10px; font-size: 15px; color: var(--a1-ink-2); border-radius: var(--a1-r-sm); }
+.osk-nav a:hover { color: var(--a1-ink); background: var(--a1-side-hover); }
+.osk-nav a[aria-current='page'] { color: var(--a1-ink); background: var(--a1-white); box-shadow: var(--a1-shadow); font-weight: 500; }
+.osk-nav a[aria-current='page'] svg { color: var(--a1-ink); }
+.osk-nav a svg { width: 18px; height: 18px; transition: transform .35s var(--a1-spring); }
+.osk-nav a:hover svg { transform: rotate(-8deg) scale(1.06); }
+.osk-nav__n { color: var(--a1-moss-ink); background: var(--a1-moss); }
+.osk-main { padding: 40px clamp(16px, 3.4vw, 52px) 88px; }
+@media (max-width: 860px) {
+  .osk-shell { background: var(--a1-paper); }
+  .osk-side { padding: 10px 16px; background: color-mix(in oklab, var(--a1-paper-2) 94%, transparent); box-shadow: 0 1px 0 var(--a1-line); }
+  .osk-main { padding: 20px 16px 64px; }
+}
+
+/* ---------- panels: white sheet with a warm shadow, no outline ---------- */
+.osk-panel { background: var(--a1-sheet); border: 1px solid var(--a1-line); border-radius: var(--a1-r-lg); box-shadow: var(--a1-shadow); }
+.osk-panel::after { display: none; }
+.osk-panel__title { font-size: 16px; font-weight: 600; }
+
+/* ---------- buttons: one filled moss button per screen ---------- */
+.osk-btn { font: 500 14.5px/1 var(--a1-f); height: 40px; box-shadow: inset 0 0 0 1px var(--a1-line-2); }
+.osk-btn:hover { background: var(--a1-white); box-shadow: inset 0 0 0 1px var(--a1-ink-3); }
+.osk-btn--vol { color: var(--a1-moss-ink); background: var(--a1-moss); box-shadow: 0 6px 16px -8px rgba(var(--osk-pen-rgb), .7); }
+.osk-btn--vol:hover { background: var(--a1-moss-hover); color: var(--a1-moss-ink); box-shadow: 0 8px 20px -8px rgba(var(--osk-pen-rgb), .8); }
+.osk-btn--pen { color: var(--a1-moss); background: var(--a1-moss-soft); box-shadow: none; }
+.osk-btn--pen:hover { color: var(--a1-moss); background: var(--a1-moss-select); box-shadow: none; }
+.osk-btn--klein { height: 34px; padding: 0 14px; font-size: 14px; }
+
+/* fields */
+.osk select, .osk textarea, .osk input[type='text'], .osk input[type='password'], .osk input[type='number'], .osk input[type='date'], .osk input:not([type]) {
+  font-family: var(--a1-f); background: var(--a1-white); border-radius: var(--a1-r-sm); box-shadow: inset 0 0 0 1px var(--a1-field); color: var(--a1-ink); }
+.osk input::placeholder, .osk textarea::placeholder { color: var(--a1-ink-3); opacity: 1; }
+.osk input:focus, .osk select:focus, .osk textarea:focus { box-shadow: inset 0 0 0 1.5px var(--a1-moss); }
+
+/* heading em: serif italic accent line instead of colour */
+.osk-head h1 { font-family: var(--a1-serif); font-style: italic; font-weight: 400; letter-spacing: -.015em; }
+.osk-head h1 em { color: var(--a1-ink-2); }
+/* status pills: soft fill, dot, no outline */
+.osk-pill { box-shadow: none; background: var(--a1-card-2); color: var(--a1-ink-2); }
+.osk-pill--pen, .osk-pill--ok { color: var(--a1-st-done-fg); background: var(--a1-st-done-bg); box-shadow: none; }
+.osk-pill--mis { color: var(--a1-st-risk-fg); background: var(--a1-st-risk-bg); box-shadow: none; }
+
+/* orb, queue and cards in A1 */
+.osk-orb__glow { background: radial-gradient(closest-side, rgba(var(--osk-pen-rgb), .08), rgba(var(--osk-pen-rgb), .02) 55%, transparent 72%); }
+.osk-queue__item { background: var(--a1-white); border: 1px solid var(--a1-line); box-shadow: var(--a1-shadow); }
+.osk-card { background: transparent; box-shadow: none; }
+
+/* ---------- theme switch: a row in the sidebar foot, like a menu item, with a small switch ---------- */
+.a1-theme { display: flex; align-items: center; gap: 11px; width: 100%; height: 40px; padding: 0 10px; border: 0; border-radius: var(--a1-r-sm); background: transparent; color: var(--a1-ink-2); font: 400 15px/1 var(--a1-f); cursor: pointer; text-align: left; }
+.a1-theme:hover { color: var(--a1-ink); background: var(--a1-side-hover); }
+.a1-theme svg { flex: none; width: 18px; height: 18px; }
+.a1-theme__txt { flex: 1; min-width: 0; }
+.a1-theme__switch { position: relative; flex: none; width: 32px; height: 18px; border-radius: 99px; background: var(--a1-paper); box-shadow: inset 0 0 0 1px var(--a1-field); transition: background .2s var(--a1-ease); }
+.a1-theme__switch i { position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--a1-ink-2); transition: transform .2s var(--a1-ease), background .2s var(--a1-ease); }
+.a1-theme[aria-checked='true'] .a1-theme__switch { background: var(--a1-moss); box-shadow: none; }
+.a1-theme[aria-checked='true'] .a1-theme__switch i { transform: translateX(14px); background: var(--a1-moss-ink); }
+@media (prefers-reduced-motion: reduce) { .a1-theme__switch, .a1-theme__switch i { transition: none; } }
+@media (max-width: 860px) { .a1-theme { width: auto; } .a1-theme__txt { display: none; } }
+
+/* ---------- scrollbars follow the theme ---------- */
+.osk, .osk * { scrollbar-color: var(--a1-line-2) transparent; }
+.osk ::-webkit-scrollbar { width: 10px; height: 10px; }
+.osk ::-webkit-scrollbar-thumb { background: var(--a1-line-2); border-radius: 99px; border: 2px solid transparent; background-clip: padding-box; }
+.osk ::-webkit-scrollbar-track { background: transparent; }

@@ -1,0 +1,241 @@
+#!/usr/bin/env python3
+"""Mission Control of Founder AI OS. Reads files only, no network.
+
+Collects from this folder: the approval queue (task logs, proposals in the brain, posts ready in Content), what
+was delivered in the last 7 days, the state of the brain and which modules are on. Prints markdown, or with --out
+writes company-brain/output/mission-control/today.md, today.html and queue.json.
+
+Usage (from the root folder):
+  python3 tools/mission_control.py              # print to the terminal
+  python3 tools/mission_control.py --out        # write the page and the queue
+  python3 tools/mission_control.py --queue      # rebuild queue.json and print it (/approve)
+  python3 tools/mission_control.py --json       # everything as JSON (used by the app, shell/server.mjs)
+  python3 tools/mission_control.py --done task:<name> --note "..."
+  python3 tools/mission_control.py --back task:<name> --note "..."
+
+Writes only in company-brain/output/. The one write outside mission-control/ is --done/--back, which changes
+the status line of one task log.
+"""
+import argparse, datetime as dt, html, json, os, re, sys
+from pathlib import Path
+
+CODE_ROOT = Path(__file__).resolve().parents[1]
+# FOUNDER_AI_OS_ROOT points at another data folder (the app uses it for the demo company in examples/demo/)
+ROOT = Path(os.environ.get("FOUNDER_AI_OS_ROOT") or CODE_ROOT).resolve()
+BRAIN = ROOT / "company-brain"
+OUT = BRAIN / "output" / "mission-control"
+QUEUE = OUT / "queue.json"
+LOGS = BRAIN / "output" / "dispatch"
+TODAY = dt.date.today()
+OPEN_STATUS = {"ready", "waiting-for-founder", "error"}
+
+
+def frontmatter(path):
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return {}, ""
+    m = re.match(r"^---\n(.*?)\n---\n?(.*)$", text, re.S)
+    if not m:
+        return {}, text
+    fm = {}
+    for line in m.group(1).splitlines():
+        if ":" in line and not line.startswith(" "):
+            k, v = line.split(":", 1)
+            fm[k.strip()] = v.strip().strip('"')
+    return fm, m.group(2)
+
+
+def short(text, n=140):
+    text = re.sub(r"\s+", " ", text or "").strip()
+    return text if len(text) <= n else text[: n - 1].rstrip() + "..."
+
+
+def first_line(body, heading):
+    m = re.search(rf"^## {re.escape(heading)}\s*\n(.*?)(?=^## |\Z)", body, re.S | re.M)
+    return short(m.group(1)) if m else ""
+
+
+def modules():
+    try:
+        return json.loads((CODE_ROOT / "modules.json").read_text(encoding="utf-8")).get("modules", [])
+    except (OSError, json.JSONDecodeError):
+        return []
+
+
+def build_queue():
+    items = []
+    for f in sorted(LOGS.glob("*.md")) if LOGS.exists() else []:
+        fm, body = frontmatter(f)
+        status = fm.get("status", "")
+        if status in OPEN_STATUS:
+            items.append({"id": f"task:{f.stem}", "source": "task", "date": fm.get("date", "")[:10],
+                          "title": first_line(body, "Task") or f.stem, "status": status,
+                          "worker": fm.get("worker", ""), "path": str(f.relative_to(ROOT)),
+                          "action": "Read the result, then /approve done or /approve back."})
+    props = BRAIN / "proposals"
+    for f in sorted(props.glob("*.md")) if props.exists() else []:
+        if f.name.lower() == "readme.md":
+            continue
+        fm, body = frontmatter(f)
+        items.append({"id": f"proposal:{f.stem}", "source": "proposal", "date": fm.get("date", "")[:10],
+                      "title": fm.get("title") or short(body.strip().splitlines()[0] if body.strip() else f.stem),
+                      "conflict": fm.get("conflict", "") == "true", "path": str(f.relative_to(ROOT)),
+                      "action": "Approve or reject inside company-brain/ with /approve."})
+    state = ROOT / "apps" / "content" / "data" / "state.json"
+    if state.exists():
+        try:
+            posts = json.loads(state.read_text(encoding="utf-8")).get("posts", [])
+        except (OSError, json.JSONDecodeError):
+            posts = []
+        for x in posts:
+            if x.get("status") == "ready":
+                items.append({"id": f"post:{x.get('id')}", "source": "post", "date": x.get("date", ""),
+                              "title": short(x.get("caption") or x.get("name") or "post"),
+                              "action": "Approve in the Content app (apps/content, npm start)."})
+    data = {"made": dt.datetime.now().isoformat(timespec="seconds"), "count": len(items),
+            "per_source": {s: sum(1 for i in items if i["source"] == s) for s in ("task", "proposal", "post")},
+            "items": items}
+    if os.environ.get("FOUNDER_AI_OS_READONLY") != "1":  # the demo in the app only reads
+        OUT.mkdir(parents=True, exist_ok=True)
+        QUEUE.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    return data
+
+
+def delivered(days=7):
+    since = TODAY - dt.timedelta(days=days)
+    rows = []
+    for f in sorted(LOGS.glob("*.md"), reverse=True) if LOGS.exists() else []:
+        fm, body = frontmatter(f)
+        try:
+            d = dt.date.fromisoformat(fm.get("date", "")[:10])
+        except ValueError:
+            continue
+        if d >= since:
+            rows.append({"date": str(d), "worker": fm.get("worker", ""), "status": fm.get("status", ""),
+                         "task": first_line(body, "Task") or f.stem})
+    return rows
+
+
+def brain_state():
+    k = BRAIN / "knowledge"
+    pages = [p for p in k.rglob("*.md")] if k.exists() else []
+    def empty(p):  # a placeholder, or a skeleton page that is still a draft without an owner
+        fm, _ = frontmatter(p)
+        return "{{" in p.read_text(encoding="utf-8", errors="replace") or (fm.get("status") == "draft" and not fm.get("owner"))
+    placeholders = sum(1 for p in pages if empty(p))
+    reviews = sorted((BRAIN / "output" / "weekly-reviews").glob("*.md")) if (BRAIN / "output" / "weekly-reviews").exists() else []
+    return {"pages": len(pages), "with_placeholders": placeholders,
+            "last_weekly_review": reviews[-1].stem if reviews else None}
+
+
+def set_status(item_id, new, note):
+    if not item_id.startswith("task:"):
+        sys.exit("Only task items can be set here. Proposals are approved inside company-brain/, posts in the app.")
+    f = LOGS / f"{item_id[5:]}.md"
+    if not f.exists():
+        sys.exit(f"Not found: {f.relative_to(ROOT)}")
+    text = f.read_text(encoding="utf-8")
+    text = re.sub(r"^status: .*$", f"status: {new}", text, count=1, flags=re.M)
+    line = f"- {dt.datetime.now():%Y-%m-%d %H:%M} {new}" + (f": {note}" if note else "")
+    text = text.rstrip() + ("\n\n## Approval\n" if "## Approval" not in text else "\n") + line + "\n"
+    f.write_text(text, encoding="utf-8")
+    build_queue()
+    print(f"{item_id} -> {new}")
+
+
+def markdown(q, rows, brain, mods):
+    out = [f"# Today, {TODAY:%A %d %B %Y}", "",
+           f"Waiting for you: **{q['count']}** (tasks {q['per_source']['task']}, proposals "
+           f"{q['per_source']['proposal']}, posts {q['per_source']['post']}). Delivered in 7 days: **{len(rows)}**.",
+           "", "<!-- BRIEFING -->", "", "## Waiting for you", ""]
+    out += [f"- `{i['id']}` {i['title']} ({i['date'] or 'no date'}). {i['action']}" for i in q["items"]] or ["- Nothing."]
+    out += ["", "## Delivered, last 7 days", ""]
+    out += [f"- {r['date']} · {r['worker']} · {r['status']} · {r['task']}" for r in rows] or ["- Nothing logged."]
+    out += ["", "## Brain", "",
+            f"- Pages in knowledge/: {brain['pages']}, still with placeholders: {brain['with_placeholders']}"
+            + (" (run /start inside company-brain/)" if brain["with_placeholders"] else ""),
+            f"- Last weekly review: {brain['last_weekly_review'] or 'none yet'}", "", "## Modules", ""]
+    out += [f"- {m.get('name', m.get('id'))}: {'on' if m.get('enabled') else 'off'} · agent {m.get('agent', 'basic')}"
+            for m in mods] or ["- modules.json not found."]
+    return "\n".join(out) + "\n"
+
+
+def page(q, rows, brain, mods):
+    e = html.escape
+    def li(items, empty):
+        return "".join(items) or f'<p class="mc-empty">{e(empty)}</p>'
+    queue = li([f'<li><span class="mc-pill mc-{e(i["source"])}">{e(i["source"])}</span> {e(i["title"])}'
+                f'<small>{e(i["date"] or "")} · {e(i["action"])}</small></li>' for i in q["items"]], "Nothing waits for you.")
+    done = li([f'<li>{e(r["task"])}<small>{e(r["date"])} · {e(r["worker"])} · {e(r["status"])}</small></li>'
+               for r in rows], "Nothing logged in the last 7 days.")
+    mod = li([f'<li>{e(m.get("name", m.get("id", "")))}<small>{"on" if m.get("enabled") else "off"} · '
+              f'{e(m.get("agent", "basic"))}</small></li>' for m in mods], "modules.json not found.")
+    kit = "../../../ui-kit"
+    return f"""<!doctype html>
+<html lang="en" data-variant="product">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Today · Mission Control</title>
+<link rel="stylesheet" href="{kit}/tokens.css"><link rel="stylesheet" href="{kit}/kit.css">
+<link rel="stylesheet" href="{kit}/werkruimte.css">
+<style>
+body{{margin:0;background:var(--wr-paper,#F4EFE6);color:var(--wr-ink,#221D17);font-family:var(--wr-sans,system-ui)}}
+main{{max-width:1040px;margin:0 auto;padding:40px 16px}}
+h1{{font-family:var(--wr-serif,Georgia);font-weight:400;font-size:clamp(32px,5vw,46px);margin:0 0 8px}}
+.mc-lead{{color:var(--wr-ink-2,#4A4339);margin:0 0 32px}}
+.mc-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}}
+section{{background:var(--wr-card,#FFFEFB);border:1px solid var(--wr-line,#E6DDCE);border-radius:16px;padding:20px}}
+h2{{font-size:17px;margin:0 0 12px}} ul{{list-style:none;margin:0;padding:0}}
+li{{padding:10px 0;border-top:1px solid var(--wr-line,#E6DDCE)}} li:first-child{{border-top:0}}
+small{{display:block;color:var(--wr-ink-3,#6B6254);margin-top:4px}}
+.mc-pill{{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--wr-paper-2,#EDE6DA);margin-right:6px}}
+.mc-empty{{color:var(--wr-ink-3,#6B6254);margin:0}}
+@media (prefers-color-scheme:dark){{:root:not([data-theme="light"]){{--wr-paper:#1C1916;--wr-card:#26221E;--wr-ink:#F2ECE2;--wr-ink-2:#D6CEC2;--wr-ink-3:#B3A99B;--wr-line:#3A342D;--wr-paper-2:#302A24}}}}
+</style></head>
+<body><main>
+<h1>Today</h1>
+<p class="mc-lead">{TODAY:%A %d %B %Y} · waiting for you: {q['count']} · delivered in 7 days: {len(rows)}</p>
+<div class="mc-grid">
+<section><h2>Waiting for you</h2><ul>{queue}</ul></section>
+<section><h2>Delivered, last 7 days</h2><ul>{done}</ul></section>
+<section><h2>Brain</h2><ul><li>Pages in knowledge<small>{brain['pages']} pages, {brain['with_placeholders']} with placeholders</small></li>
+<li>Last weekly review<small>{e(brain['last_weekly_review'] or 'none yet')}</small></li></ul></section>
+<section><h2>Modules</h2><ul>{mod}</ul></section>
+</div></main></body></html>
+"""
+
+
+def main():
+    a = argparse.ArgumentParser()
+    a.add_argument("--out", action="store_true")
+    a.add_argument("--queue", action="store_true")
+    a.add_argument("--json", action="store_true")
+    a.add_argument("--done")
+    a.add_argument("--back")
+    a.add_argument("--note", default="")
+    args = a.parse_args()
+    if args.done:
+        return set_status(args.done, "done", args.note)
+    if args.back:
+        return set_status(args.back, "sent-back", args.note)
+    q = build_queue()
+    if args.queue:
+        print(json.dumps(q, ensure_ascii=False, indent=2))
+        return
+    rows, brain, mods = delivered(), brain_state(), modules()
+    if args.json:
+        print(json.dumps({"date": str(TODAY), "queue": q, "delivered": rows, "brain": brain,
+                          "modules": [{"id": m.get("id"), "name": m.get("name"), "enabled": m.get("enabled"), "agent": m.get("agent", "basic")} for m in mods]},
+                         ensure_ascii=False))
+        return
+    md = markdown(q, rows, brain, mods)
+    if args.out:
+        (OUT / "today.md").write_text(md, encoding="utf-8")
+        (OUT / "today.html").write_text(page(q, rows, brain, mods), encoding="utf-8")
+        print(f"Written: {(OUT / 'today.md').relative_to(ROOT)}, today.html, queue.json")
+    else:
+        print(md)
+
+
+if __name__ == "__main__":
+    main()

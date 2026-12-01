@@ -1,0 +1,105 @@
+# Founder AI OS
+
+by byrobxAI · version 0.9 · MIT · [byrobxai.com](https://byrobxai.com)
+
+Founder AI OS is an operating system for running your company with Claude Code. It gives you a company brain that
+remembers what is true, a Chief of Staff that plans and routes work, a daily Mission Control, one approval queue,
+and local apps for content and ads. Everything runs on your own computer, in plain files you can read.
+
+<!-- SCREENSHOT: the app (Today) in light and dark -->
+
+## What you get
+
+| Part | What it does |
+|---|---|
+| **The app** (`shell/`) | One local app with your OS as a tree in the sidebar: Home (Today, Approve, Week and month), Brain, Marketing (Content, Ads), Playbook and Settings. A setup wizard on first start, a demo company, light and dark |
+| **Company Brain** (`company-brain/`) | Knowledge, wiki, decisions and proposals. Every page has an owner, a source and a review date. Claude proposes changes, you approve them |
+| **Chief of Staff** (root folder) | Knows your company from the brain, turns a request into tasks, routes them and reports back. Does no hands-on work itself |
+| **Rhythm** | Five commands: `/today`, `/week`, `/month`, `/approve`, `/task` |
+| **Mission Control** (`tools/mission_control.py`) | A daily page and one queue: what waits for you, what was delivered, the state of the brain |
+| **Operator** (`operator/`) | The base agent. Takes every task with simple, solid skills until you add a specialist pack |
+| **Content** (`apps/content/`) | Plan a month of social posts: drop in photos, write hooks first, then captions, check your pillar mix, approve every post |
+| **Ads** (`apps/ads/`) | A board for static ads and an editor where every text is a layer. Export PNG. Bring your own image key or import images |
+| **UI kit** (`ui-kit/`) | The shared look of the apps and Mission Control, light and dark |
+
+Nothing is posted, sent or paid by Founder AI OS. Everything lands as a file or a proposal and waits for your yes.
+
+## Install in three steps
+
+You need: macOS (Windows is not tested yet), Python 3.8 or newer, Node.js 20 or newer, and
+[Claude Code](https://claude.com/claude-code).
+
+```bash
+git clone https://github.com/byrobxAI/founder-ai-os.git
+cd founder-ai-os
+python3 install.py
+```
+
+Then start the app:
+
+```bash
+npm start          # your own company: http://localhost:4780
+npm run demo       # a made-up demo company, read-only: http://localhost:4785
+```
+
+The first start opens a short setup wizard (company name, what you do, for whom, your goal). Then:
+
+1. Open the folder in Claude Code: run `claude` in the folder.
+2. Go into `company-brain/` and run `/start`. It reads your setup answers, asks the rest and writes the brain pages
+   for your approval.
+3. Back in the root folder, run `/today`. The app shows the same queue under Home > Today and Approve.
+
+Content and Ads are their own apps. Start them from the app (Marketing > Content > Open app) or with `npm start`
+inside `apps/content` (http://localhost:4790) or `apps/ads` (http://localhost:4800). The app needs no database
+server: everything is a file in this folder.
+
+## The rhythm
+
+| Command | When | What happens |
+|---|---|---|
+| `/today` | every morning | Mission Control page plus a five-point briefing |
+| `/week plan` | Monday | your goals become at most eight tasks, sent out after your yes |
+| `/week review` | Friday | what was delivered, what waits, three priorities for next week |
+| `/month review` · `/month plan` | first working day | the month next to your goals, three priorities |
+| `/approve` | any time | one queue for task results, brain proposals and posts |
+| `/task <what>` | any time | one piece of work to the right worker, with a log |
+
+## What the operator does
+
+The operator is one generalist that is always installed. It does the simple version of a task well: captures a note
+for the brain, drafts a proposal, writes hooks and a caption with the Content app's base skills, makes one ad
+concept, turns a request into tasks, or prepares a draft invoice as a file. It never sends, publishes or pays.
+App tasks that a pack would do with a specialist skill (ideas for open days, slide text, clean up, review, an ad
+matrix) still run, on a short set of built-in rules.
+
+## Folder map
+
+```
+CLAUDE.md            Chief of Staff (AGENTS.md is the same, for other agents)
+shell/               the app (npm start)
+examples/demo/       made-up demo company (npm run demo)
+modules.json         which parts are installed and on
+company-brain/       the memory of your company
+operator/            the base agent's workspace
+apps/content/        Content app
+apps/ads/            Ads app
+ui-kit/              shared styles
+tools/               Mission Control
+packs/               agent packs you add (empty by default)
+```
+
+The menu of each app follows these folders, so what you see in the app has the same name on disk.
+
+## Your data
+
+Your raw notes, task results, posts, ads, keys and logs stay on your computer and are ignored by git (see
+`.gitignore`). The brain pages you fill in (`company-brain/knowledge/`, `company-brain/wiki/`) are files in this
+folder: keep your copy private and never push it to a public fork. There is no telemetry and no account.
+
+## Support
+
+Open an issue on GitHub. Security problems: see `SECURITY.md`.
+
+This project is not affiliated with other projects that have a similar name.
+
+Want a full team of specialist agents on top of the operator? Agent packs are on byrobxai.com.

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Werkruimte kit demo</title>
+<script>var q=new URLSearchParams(location.search);document.documentElement.setAttribute('data-theme',q.get('theme')==='dark'?'dark':'light');if(q.get('variant')==='product')document.documentElement.setAttribute('data-variant','product');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../werkruimte.css">
+</head>
+<body class="wr">
+<script type="module">
+import { icon, illustration } from './icons.js';
+const pill = (s, l) => `<span class="wr-pill wr-st-${s}">${l}</span>`;
+const nav = (i, l, a, n) => `<a class="wr-nav${a ? ' wr-active' : ''}" href="#">${icon(i)}<span>${l}</span>${n ? `<span class="wr-count">${n}</span>` : ''}</a>`;
+const grp = (os, l, body, closed) => `<div class="wr-grp${closed ? ' wr-closed' : ''}"><button class="wr-grp-head"><span class="wr-os-dot" style="background:var(--wr-os-${os}-soft);color:var(--wr-os-${os})">${icon(os)}</span><span>${l}</span>${icon('chevron', 'wr-caret')}</button><div class="wr-grp-body">${body}</div></div>`;
+const card = (t, ch, d, a, ask) => `<article class="wr-card wr-hov wr-bc${ask ? ' wr-ask' : ''}">${ask ? '<span class="wr-pill wr-st-review wr-flag">Needs your yes</span>' : ''}<h4>${t}</h4><div class="wr-row"><span class="wr-tag">${icon(ch)}${ch === 'linkedin' ? 'LinkedIn' : ch === 'instagram' ? 'Instagram' : 'Newsletter'}</span><span class="wr-tag">${icon('calendar')}${d}</span><span class="wr-avatar">${a}</span></div></article>`;
+const col = (s, l, n, cards) => `<section class="wr-col wr-st-${s}"><div class="wr-col-head">${pill(s, l)}<span class="wr-n">${n}</span></div><div class="wr-col-body">${cards}<button class="wr-col-add">${icon('plus', 'wr-ic-sm')}New post</button></div></section>`;
+document.body.innerHTML = `<div class="wr-shell">
+<aside class="wr-side">
+  <div class="wr-ws"><span class="wr-ws-mark">${icon('agents')}</span><div><div class="wr-ws-name">Demo workspace</div><div class="wr-ws-sub">AI Operating System</div></div></div>
+  <div class="wr-side-search">${icon('search', 'wr-ic-sm')}<span>Search or jump to</span><kbd>⌘K</kbd></div>
+  <nav class="wr-tree">
+    ${grp('home', 'Home', nav('today', 'Today') + nav('approvals', 'Approvals'))}
+    ${grp('brain', 'Brain', nav('knowledge', 'Knowledge'), true)}
+    ${grp('marketing', 'Marketing', nav('board', 'Content board', true, 12) + nav('ads', 'Ads'))}
+    ${grp('operations', 'Operations', nav('projects', 'Projects'))}
+  </nav>
+  <div class="wr-side-foot"><a class="wr-nav" href="#">${icon('settings')}<span>Settings</span></a><button class="wr-newchat">${icon('chat')}<span>New chat</span><kbd>⌘J</kbd></button></div>
+</aside>
+<main class="wr-main">
+  <div class="wr-page wr-wide">
+    <div class="wr-p-icon" style="background:var(--wr-os-marketing-soft);color:var(--wr-os-marketing)">${icon('content')}</div>
+    <h1 class="wr-p-title">Content</h1>
+    <p class="wr-p-sub">Kit demo of the workspace theme. Sample data.</p>
+    <div class="wr-views"><a class="wr-view wr-active" href="#">${icon('board', 'wr-ic-sm')}Board</a><a class="wr-view" href="#">${icon('list', 'wr-ic-sm')}List</a><a class="wr-view" href="#">${icon('calendar', 'wr-ic-sm')}Calendar</a>
+      <div class="wr-toolbar"><button class="wr-tbtn">${icon('filter', 'wr-ic-sm')}Filter</button><button class="wr-btn wr-btn-primary">${icon('plus', 'wr-ic-sm')}New post</button></div></div>
+    <div class="wr-board">
+      ${col('idea', 'Ideas', 2, card('The 20-minute Monday review', 'newsletter', 'No date', 'AB') + card('Three checks before you automate', 'instagram', 'No date', 'CD'))}
+      ${col('write', 'Writing', 1, card('One page that runs the week', 'newsletter', 'Fri 4 Dec', 'AB'))}
+      ${col('review', 'Review', 1, card('Five signs a task should not be automated', 'linkedin', 'Wed 2 Dec', 'CD', true))}
+      ${col('sched', 'Scheduled', 1, card('Small systems beat big plans', 'instagram', 'Wed 2 Dec', 'AB'))}
+      ${col('done', 'Published', 0, `<div class="wr-empty wr-col">${illustration('box')}<p>Nothing published yet.</p></div>`)}
+    </div>
+  </div>
+</main></div>
+<div class="wr-toast">${illustration('sprout')}<div><b>Two ideas came in</b><span>They are waiting in Ideas.</span></div><button class="wr-act">Show</button></div>`;
+</script>
+</body>
+</html>

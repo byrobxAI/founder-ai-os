@@ -1,0 +1,126 @@
+{
+  "_note": "Playbook of Content OS: what Claude knows (context) and what it can do (skills). The app and Claude Code read the same files. Cards point to files in the context folder; skills list which cards they read. A skill found in packs/<id>/skills/ is labelled with that pack, a skill in skills/ is labelled basic. A pack skill that is not installed shows greyed out.",
+  "version": 1,
+  "discipline": "content",
+  "staleAfterDays": 90,
+  "cards": [
+    {
+      "id": "pillars",
+      "file": "pillars.md",
+      "title": "Content pillars",
+      "summary": "What you post about, and what each pillar is for.",
+      "sections": ["Pillars", "What each pillar is for", "Topics per pillar", "Not a pillar"],
+      "questions": [
+        "What are the three to five subjects you want to be known for?",
+        "For each subject: what should a reader be able to do or believe after a post?",
+        "What do you never want to post about?"
+      ]
+    },
+    {
+      "id": "tone-of-voice",
+      "file": "tone-of-voice.md",
+      "title": "Tone of voice",
+      "summary": "How you sound: words, sentence length, what you never say.",
+      "sections": ["Language", "How we sound", "Words we use", "Words we avoid", "Three lines that sound like us"],
+      "questions": [
+        "Which language or languages do you post in?",
+        "Describe how you talk to a customer in three words.",
+        "Paste two or three sentences you wrote that sound exactly like you.",
+        "Which words or phrases make you cringe?"
+      ]
+    },
+    {
+      "id": "audience",
+      "file": "audience.md",
+      "title": "Audience",
+      "summary": "Who you write for. Claude uses it to choose words, never names it in a post.",
+      "sections": ["Who they are", "What they struggle with, in their words", "What they want", "Objections"],
+      "questions": [
+        "Who buys from you or follows you? Describe one real type of person.",
+        "What problem do they describe to you, in their own words?",
+        "What makes them hesitate before they buy?"
+      ]
+    },
+    {
+      "id": "hooks",
+      "file": "hooks.md",
+      "title": "Hook rules",
+      "summary": "How the first line of a post works for you, with patterns to use and avoid.",
+      "sections": ["Rules for the first line", "Patterns that work for us", "Patterns we avoid", "Hooks that worked"],
+      "questions": [
+        "Paste first lines of your posts that did well.",
+        "Which kinds of openings feel wrong for you (clickbait, questions, numbers)?"
+      ]
+    },
+    {
+      "id": "cta",
+      "file": "cta.md",
+      "title": "Calls to action",
+      "summary": "What a post asks the reader to do, and which free resources you point to.",
+      "sections": ["Default call to action", "Calls to action per goal", "Free resources we point to", "What we never ask"],
+      "questions": [
+        "What is the one thing you want a reader to do after a post?",
+        "Do you have free resources (a guide, a checklist, a newsletter) to point to? Name them.",
+        "What would you never ask a reader to do?"
+      ]
+    },
+    {
+      "id": "dos-and-donts",
+      "file": "dos-and-donts.md",
+      "title": "Do's and don'ts",
+      "summary": "Hard rules for every post: what always goes in, what never does.",
+      "sections": ["Always", "Never", "Claims we can make", "Claims we never make"],
+      "questions": [
+        "What must every post do or include?",
+        "What may never appear in a post (topics, claims, names, prices)?",
+        "Which claims can you back up with proof?"
+      ]
+    },
+    {
+      "id": "channels",
+      "file": "channels.md",
+      "title": "Channels and formats",
+      "summary": "Where you post, which formats work there, and how a post differs per channel.",
+      "sections": ["Channels", "Formats per channel", "Rhythm", "Differences per channel"],
+      "questions": [
+        "On which channels do you post, and which one matters most?",
+        "Which formats do you use per channel (single image, carousel, reel, text)?",
+        "How does a post change from one channel to the next?"
+      ]
+    }
+  ],
+  "docs": [
+    {
+      "id": "content-rhythm",
+      "file": "docs/content-rhythm.md",
+      "title": "Content rhythm",
+      "summary": "Your way of working: when you plan, write, approve and post.",
+      "sections": ["Each month", "Each week", "Each day", "Who approves"],
+      "questions": [
+        "When in the month do you plan, and when do you write?",
+        "Who approves a post before it goes out?"
+      ]
+    },
+    {
+      "id": "example-posts",
+      "file": "docs/example-posts.md",
+      "title": "Example posts",
+      "summary": "Posts that did well, with why. For you, and as a reference when you write.",
+      "sections": ["Post", "Why it worked"],
+      "questions": [
+        "Paste two or three posts that did well, with the channel and date.",
+        "For each: why do you think it worked?"
+      ]
+    }
+  ],
+  "skills": [
+    { "id": "month-ideas", "pack": "content-team", "usedIn": "Plan · Ideas for open days", "reads": ["pillars", "audience", "channels", "dos-and-donts"] },
+    { "id": "hook-writer", "pack": "content-team", "usedIn": "Write · Hooks", "reads": ["pillars", "tone-of-voice", "audience", "hooks", "dos-and-donts"] },
+    { "id": "hook-writer-basic", "pack": "basic", "usedIn": "Write · Hooks", "reads": ["tone-of-voice", "hooks"] },
+    { "id": "caption-writer", "pack": "content-team", "usedIn": "Write · Caption", "reads": ["tone-of-voice", "audience", "cta", "dos-and-donts", "channels"] },
+    { "id": "caption-writer-basic", "pack": "basic", "usedIn": "Write · Caption", "reads": ["tone-of-voice", "cta"] },
+    { "id": "carousel-writer", "pack": "content-team", "usedIn": "Post panel · Slide text", "reads": ["tone-of-voice", "hooks", "cta", "dos-and-donts"] },
+    { "id": "cleanup", "pack": "content-team", "usedIn": "Post panel · Clean up", "reads": ["tone-of-voice", "dos-and-donts"] },
+    { "id": "post-reviewer", "pack": "content-team", "usedIn": "Post panel · Check post", "reads": ["tone-of-voice", "hooks", "cta", "dos-and-donts", "channels"] }
+  ]
+}

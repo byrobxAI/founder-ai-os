@@ -1,0 +1,18 @@
+# Claude Code
+.claude/settings.local.json
+.mcp.json
+
+# Obsidian (workspace state, do not share)
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/cache
+
+# Secrets / local
+.env
+.env.local
+
+# OS / editor
+.DS_Store
+
+output/*
+!output/.gitkeep

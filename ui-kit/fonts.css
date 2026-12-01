@@ -1,0 +1,6 @@
+/* Fonts of Founder AI OS: Hanken Grotesk (UI) and Newsreader italic (titles), both SIL Open Font License 1.1.
+   License texts: fonts-ofl/OFL-*.txt. */
+@font-face { font-family: "Hanken Grotesk"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("fonts-ofl/hanken-grotesk-latin-wght-normal.woff2") format("woff2"); }
+@font-face { font-family: "Hanken Grotesk"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("fonts-ofl/hanken-grotesk-latin-ext-wght-normal.woff2") format("woff2"); }
+@font-face { font-family: "Newsreader"; font-style: italic; font-weight: 200 800; font-display: swap; src: url("fonts-ofl/newsreader-latin-opsz-italic.woff2") format("woff2"); }
+@font-face { font-family: "Newsreader"; font-style: italic; font-weight: 200 800; font-display: swap; src: url("fonts-ofl/newsreader-latin-ext-opsz-italic.woff2") format("woff2"); }

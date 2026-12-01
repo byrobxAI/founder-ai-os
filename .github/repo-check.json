@@ -1,0 +1,26 @@
+{
+  "_note": "Settings of scripts/check-repo.mjs. 'hashes' are SHA-256 hashes of lowercase words that may not appear; 'allow' lists paths (optionally one exact line, as its hash) where they may.",
+  "hashes": [
+    "023337860c243f1eb159a3216f94caa67e0332be4a863b9f7509832165842f4e",
+    "05b19fc377bbe8bdbacddfc994f0f2fd678fe0b8a6a9dc21e5bac9caff45d49c",
+    "0ea9d5195b70d5409ac06c1e940a4a054bdd179f70bf5cbf4ae37a7563db12a9",
+    "222d9c16c8ccb39e3d7ccb0f41ee24b2a4e8ce7291c72744f8c91af79ca75443",
+    "287782ef42356ef3d6551590f1ef0117b71d876df0f9b3eb58d088864770c74c",
+    "5f87c123e56132c0a8cdcc28c9aa607a7456bc3585d47964d670b72aec3fd666",
+    "66a06ade73a591eb6a9508e1179b15a588b913d7327e087e55a0a14d37cef573",
+    "739b9d664d77db3ee3cab40737c6386fb7b6ef9e00b31a434fd7680e69482ba0",
+    "a0667429f8a32448eac017e3b90a67444c7ca80e7e5e35dce9051e69c01b704f"
+  ],
+  "allow": [
+    {
+      "path": "LICENSE",
+      "lineHash": "266cb1920e6e5973b77c31f7463425315acf0d02bbdc48141ed473b0030bc78e"
+    }
+  ],
+  "fonts": [
+    "hanken-grotesk-latin-wght-normal.woff2",
+    "hanken-grotesk-latin-ext-wght-normal.woff2",
+    "newsreader-latin-opsz-italic.woff2",
+    "newsreader-latin-ext-opsz-italic.woff2"
+  ]
+}
