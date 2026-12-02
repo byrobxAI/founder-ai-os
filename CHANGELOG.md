@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.11.0 (2026-12-02)
+
+- **Agent packs with `pack.json`.** A pack in `packs/<id>/` now describes itself: id, name, version, the modules
+  it serves, its team folder and lead, and `routes` for `/task`. Format in `packs/README.md`, a minimal example in
+  `examples/pack-template/`.
+- `install.py` checks every `pack.json` and sets the `agent` field of the modules a pack serves, so the menu shows
+  the pack as a label. `--remove-pack <id>` sets those parts back to `basic`. A part named in `modules` that does
+  not exist yet is reported, not an error.
+- `/task`: `dispatch.py --pack <id> [--module <m>]` takes the team folder and lead from `pack.json` and starts the
+  lead with `--agent`, so the lead is the main session and may start its own subagents. A pack worker gets the
+  root folder as an extra directory.
+- The app shows pack skills and pack agents with the pack as label (Playbook), and Mission Control lists the
+  installed packs.
+- Content and Ads apps: a pack only counts for an app when its `pack.json` names that app under `modules` (or has
+  no `modules`). Folders starting with `_` or `.` in `packs/` are skipped.
+- Company Brain: the `brain-curator` agent is gone; the Chief of Staff routes and `brain-reader` stays for reading.
+- CI installs the example pack in a clean copy and checks the label and the lookup order.
+
 ## 0.10.0 (2026-12-02)
 
 - **Sales** (Operations > Sales, data in `sales/leads.json`): Overview, Leads, Pipeline and a page per lead with its

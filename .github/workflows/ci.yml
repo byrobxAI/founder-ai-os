@@ -47,6 +47,7 @@ jobs:
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:4790/ > /dev/null && curl -sf http://127.0.0.1:4800/ > /dev/null && break; sleep 1; done
           curl -sf http://127.0.0.1:4790/ > /dev/null || (cat /tmp/content.log; exit 1)
           curl -sf http://127.0.0.1:4800/api/config > /dev/null || (cat /tmp/ads.log; exit 1)
+          python3 tools/test_packs.py
       - name: Repository check (brand-free, no secrets, no prices)
         run: node scripts/check-repo.mjs
       - name: Secret scan

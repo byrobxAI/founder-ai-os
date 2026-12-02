@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "id": "example-team",
+  "name": "Example team",
+  "version": "0.1.0",
+  "summary": "Minimal pack for tests: one lead and one app skill.",
+  "license": { "type": "MIT", "file": "../../../LICENSE" },
+  "modules": ["content"],
+  "worker": "example-team",
+  "lead": "example-lead",
+  "agents": [{ "name": "example-lead", "role": "lead", "runsAs": "main-session" }],
+  "takesOver": { "tasks": ["hooks"], "appSkills": ["hook-writer"] },
+  "routes": [{ "module": "content", "worker": "example-team", "lead": "example-lead", "match": ["hook"] }],
+  "gates": ["never posts"]
+}

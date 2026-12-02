@@ -156,6 +156,21 @@ function skillsIn(dir, label, where) {
   }
   return out.sort((a, b) => a.name.localeCompare(b.name));
 }
+// Installed agent packs: a folder in packs/ with a valid pack.json. Folders without pack.json, or whose name starts
+// with _ or ., are not packs (examples, drafts).
+function installedPacks() {
+  let dirs = [];
+  try { dirs = fs.readdirSync(path.join(ROOT, 'packs'), { withFileTypes: true }).filter((e) => e.isDirectory() && !/^[_.]/.test(e.name)); } catch {}
+  const out = [];
+  for (const d of dirs) {
+    try {
+      const j = JSON.parse(fs.readFileSync(path.join(ROOT, 'packs', d.name, 'pack.json'), 'utf8'));
+      if (j.id !== d.name) continue;
+      out.push({ id: j.id, name: j.name || j.id, version: j.version || '', modules: Array.isArray(j.modules) ? j.modules : [], worker: j.worker, lead: j.lead, summary: j.summary || '' });
+    } catch {}
+  }
+  return out;
+}
 function playbook() {
   const groups = [
     { id: 'rhythm', name: 'Rhythm and Chief of Staff', where: '.claude/skills/', skills: skillsIn(path.join(ROOT, '.claude', 'skills'), 'basic', 'root') },
@@ -165,20 +180,27 @@ function playbook() {
     if (!m.enabled || m.group === 'home' || m.group === 'brain') continue;
     groups.push({ id: m.id, name: m.name, where: `${m.path}skills/`, skills: skillsIn(path.join(ROOT, m.path, 'skills'), 'basic', m.path) });
   }
-  let packs = [];
-  try { packs = fs.readdirSync(path.join(ROOT, 'packs'), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name); } catch {}
-  for (const p of packs) groups.push({ id: `pack-${p}`, name: p, where: `packs/${p}/skills/`, skills: skillsIn(path.join(ROOT, 'packs', p, 'skills'), p, `packs/${p}`) });
-  let agents = [];
-  try {
-    agents = fs.readdirSync(path.join(ROOT, '.claude', 'agents')).filter((f) => f.endsWith('.md')).map((f) => {
-      const { fm } = frontmatter(readText(path.join(ROOT, '.claude', 'agents', f)));
-      return { name: fm.name || f.replace(/\.md$/, ''), description: (fm.description || '').replace(/^["']|["']$/g, ''), path: `.claude/agents/${f}` };
-    });
-  } catch {}
+  const packs = installedPacks();
+  for (const p of packs) {
+    groups.push({ id: `pack-${p.id}`, name: p.name, where: `packs/${p.id}/skills/`, skills: skillsIn(path.join(ROOT, 'packs', p.id, 'skills'), p.id, `packs/${p.id}`) });
+    const team = path.join(ROOT, 'packs', p.id, p.worker || p.id, '.claude', 'skills');
+    groups.push({ id: `pack-${p.id}-team`, name: `${p.name}: team`, where: `packs/${p.id}/${p.worker || p.id}/.claude/skills/`, skills: skillsIn(team, p.id, `packs/${p.id}/${p.worker || p.id}`) });
+  }
+  const agentsIn = (dir, label, rel) => {
+    try {
+      return fs.readdirSync(dir).filter((f) => f.endsWith('.md')).map((f) => {
+        const { fm } = frontmatter(readText(path.join(dir, f)));
+        return { name: fm.name || f.replace(/\.md$/, ''), description: (fm.description || '').replace(/^["']|["']$/g, ''), label, path: `${rel}/${f}` };
+      });
+    } catch { return []; }
+  };
+  const agents = agentsIn(path.join(ROOT, '.claude', 'agents'), 'basic', '.claude/agents');
+  for (const p of packs) agents.push(...agentsIn(path.join(ROOT, 'packs', p.id, p.worker || p.id, '.claude', 'agents'), p.id, `packs/${p.id}/${p.worker || p.id}/.claude/agents`));
   const context = brainTree().filter((p) => p.path.startsWith('knowledge/brand-core/'));
   const docs = [{ name: 'README', path: 'README.md' }, { name: 'Chief of Staff', path: 'CLAUDE.md' }, { name: 'Packs', path: 'packs/README.md' }];
   for (const m of modulesFile().modules) if (m.enabled && m.group !== 'home' && m.group !== 'brain') docs.push({ name: m.app ? `${m.name} app` : m.name, path: `${m.path}README.md` }, { name: `${m.name} setup`, path: `${m.path}SETUP.md` });
-  return { groups, agents, context, docs: docs.filter((d) => fs.existsSync(path.join(ROOT, d.path))) };
+  for (const p of packs) docs.push({ name: p.name, path: `packs/${p.id}/README.md` });
+  return { groups, agents, packs, context, docs: docs.filter((d) => fs.existsSync(path.join(ROOT, d.path))) };
 }
 
 // ---------- Integrations ----------

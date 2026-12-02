@@ -17,9 +17,12 @@ and reports what is ready.
 ## 1. Route
 
 1. Read `modules.json`. For the area of the request, look at the `agent` field of that module.
-2. If it names a pack (for example `content-team`) and `packs/<pack>/pack.json` exists: route to the team folder
-   that `pack.json` lists under `routes` for this kind of work.
-3. Otherwise: route to `operator`.
+2. If it names a pack (for example `content-team`) and `packs/<pack>/pack.json` exists: take the route in
+   `pack.json` > `routes` whose `module` matches, or whose `match` words fit the request. Run it with
+   `--pack <pack> --module <module>`: the script starts the pack's lead as the main session.
+3. A request outside every module (for example a sales or finance task) also goes to a pack when a route's
+   `match` words fit it. Read the `routes` of every installed pack.
+4. Otherwise: route to `operator`.
 
 | Request is about | Module | Without a pack |
 |---|---|---|
@@ -50,11 +53,13 @@ relevant context from the Company Brain.
 
 ```
 python3 .claude/skills/task/scripts/dispatch.py --worker <folder> --slug <short-label> --task "<task>" [--budget 2]
+python3 .claude/skills/task/scripts/dispatch.py --pack <pack-id> [--module <module>] --slug <short-label> --task "<task>"
 ```
 
 - Dependent tasks one after the other, passing the result path of the first into the second.
 - Independent tasks at the same time, each in the background.
-- The script starts `claude -p` in the worker's folder, gives it access to `company-brain/`, blocks external
+- The script starts `claude -p` in the worker's folder (for a pack: with `--agent <lead>`, and the root folder as
+  an extra directory), gives it access to `company-brain/`, blocks external
   actions (push, curl, ssh, publish, MCP tools) and writes a log in `company-brain/output/dispatch/`.
 
 ## 5. Report back

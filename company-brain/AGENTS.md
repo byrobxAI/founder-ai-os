@@ -96,7 +96,7 @@ starter kit) are employees that do one task. They read `knowledge/brand-core/` a
 them when the request matches their description. Their output goes to `posts/` or `output/`, never to
 `knowledge/`.
 
-Agents: `brain-curator` (routes tasks and guards the structure) and `brain-reader` (read only, for
+Agent: `brain-reader` (read only, for
 other agents and workflows that need context).
 
 ## Domains

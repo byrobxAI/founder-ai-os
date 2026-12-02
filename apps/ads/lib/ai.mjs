@@ -8,6 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn, execFileSync } from 'node:child_process';
+const servesApp = (dir) => { try { const j = JSON.parse(fs.readFileSync(path.join(dir, 'pack.json'), 'utf8')); return !Array.isArray(j.modules) || j.modules.includes('ads'); } catch { return true; } };
 
 const TASKS = {
   brand:   { skill: 'brand-research',       role: 'brand researcher' },
@@ -44,7 +45,7 @@ export function createAI({ root, config, settings, intelligence }) {
   // skill lookup: packs/<id>/skills/<name>/SKILL.md first (packsPath is one folder or a list, searched in order;
   // inside Founder AI OS the app's own packs/, then the root packs/), then the base skills in config.skillsPath
   const packDirs = () => [].concat(config().packsPath || 'packs').flatMap((pp) => {
-    try { return fs.readdirSync(abs(pp), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort().map((n) => path.join(abs(pp), n, 'skills')); } catch { return []; }
+    try { return fs.readdirSync(abs(pp), { withFileTypes: true }).filter((e) => e.isDirectory() && !/^[_.]/.test(e.name) && servesApp(path.join(abs(pp), e.name))).map((e) => e.name).sort().map((n) => path.join(abs(pp), n, 'skills')); } catch { return []; }
   });
   const skill = (name) => {
     for (const d of packDirs()) { const t = readIf(path.join(d, name, 'SKILL.md')); if (t) return t; }

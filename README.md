@@ -78,7 +78,9 @@ concept, turns a request into tasks, or prepares a draft invoice as a file. It n
 App tasks that need a specialist skill from a pack (ideas for open days, slide text, clean up, review, an ad
 matrix, image prompts) stay off until a pack adds that skill. The button says so in one line; you can always do the
 task by hand. The apps look for skills in `packs/<pack>/skills/` (in the app folder, then in the root `packs/`)
-before their own base skills.
+before their own base skills, only in packs whose `pack.json` names that app under `modules`. Put a pack folder
+in `packs/` and run `python3 install.py`: the part it serves shows the pack as its label, and `/task` hands that
+work to the pack's lead. Format and steps: `packs/README.md`.
 
 ## Folder map
 

@@ -66,6 +66,21 @@ def modules():
         return []
 
 
+def packs():
+    """Installed agent packs: packs/<id>/pack.json with a matching id. Folders starting with _ are skipped."""
+    out = []
+    base = CODE_ROOT / "packs"
+    for d in sorted(p for p in base.iterdir() if p.is_dir() and not p.name.startswith(("_", "."))) if base.exists() else []:
+        try:
+            j = json.loads((d / "pack.json").read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if j.get("id") == d.name:
+            out.append({"id": j["id"], "name": j.get("name", j["id"]), "version": j.get("version", ""),
+                        "modules": j.get("modules", []), "lead": j.get("lead", "")})
+    return out
+
+
 def build_queue():
     items = []
     for f in sorted(LOGS.glob("*.md")) if LOGS.exists() else []:
@@ -215,6 +230,9 @@ def markdown(q, rows, brain, mods):
     out += ["## Modules", ""]
     out += [f"- {m.get('name', m.get('id'))}: {'on' if m.get('enabled') else 'off'} · agent {m.get('agent', 'basic')}"
             for m in mods] or ["- modules.json not found."]
+    out += ["", "## Agent packs", ""]
+    out += [f"- {p['name']} {p['version']} · lead {p['lead']} · serves {', '.join(p['modules']) or 'no module'}"
+            for p in packs()] or ["- None installed. The operator takes every task."]
     return "\n".join(out) + "\n"
 
 
@@ -282,7 +300,8 @@ def main():
     rows, brain, mods = delivered(), brain_state(), modules()
     if args.json:
         print(json.dumps({"date": str(TODAY), "queue": q, "delivered": rows, "brain": brain, "operations": operations(),
-                          "modules": [{"id": m.get("id"), "name": m.get("name"), "enabled": m.get("enabled"), "agent": m.get("agent", "basic")} for m in mods]},
+                          "modules": [{"id": m.get("id"), "name": m.get("name"), "enabled": m.get("enabled"), "agent": m.get("agent", "basic")} for m in mods],
+                          "packs": packs()},
                          ensure_ascii=False))
         return
     md = markdown(q, rows, brain, mods)

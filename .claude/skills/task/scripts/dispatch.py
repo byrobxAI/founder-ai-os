@@ -8,6 +8,11 @@ instructions and skills, and writes a log in company-brain/output/dispatch/.
 Usage (from the root folder of Founder AI OS):
   python3 .claude/skills/task/scripts/dispatch.py --worker operator --slug week-plan \
       --task "Make a week plan ..." [--budget 2] [--model sonnet]
+  python3 .claude/skills/task/scripts/dispatch.py --pack content-team --slug hooks --task "..."
+With --pack the script reads packs/<id>/pack.json, takes the team folder and the lead from `routes` (or `worker`
+and `lead`), and starts Claude Code with `--agent <lead>`: the lead is then the main session and may start its
+own subagents. A pack worker also gets the root folder as an extra directory (it reads company-brain/ and the
+apps from there).
 Several independent tasks: start this script several times at once (in the background).
 """
 import argparse, datetime as dt, json, re, subprocess, sys, time
@@ -41,14 +46,31 @@ def new_files(folder, start):
 
 def main():
     a = argparse.ArgumentParser()
-    a.add_argument("--worker", "--map", dest="worker", required=True,
+    a.add_argument("--worker", "--map", dest="worker",
                    help="worker folder, e.g. operator or packs/content-team/content-team")
+    a.add_argument("--pack", help="agent pack id; worker and lead come from packs/<id>/pack.json")
+    a.add_argument("--module", help="with --pack: the module of the route to use (default: the first route)")
+    a.add_argument("--agent", help="agent that runs as the main session (default: the pack lead)")
     a.add_argument("--task", "--opdracht", dest="task", required=True)
     a.add_argument("--slug", required=True)
     a.add_argument("--budget", default="2", help="max dollars per task")
     a.add_argument("--model", default=None)
     a.add_argument("--mode", default="acceptEdits", choices=["acceptEdits", "bypassPermissions"])
     args = a.parse_args()
+
+    agent = args.agent
+    if args.pack:
+        pj = ROOT / "packs" / args.pack / "pack.json"
+        if not pj.exists():
+            print(json.dumps({"error": f"pack {args.pack} is not installed (no packs/{args.pack}/pack.json)"}))
+            sys.exit(2)
+        pack = json.loads(pj.read_text(encoding="utf-8"))
+        routes = pack.get("routes") or []
+        route = next((r for r in routes if r.get("module") == args.module), routes[0] if routes else {})
+        args.worker = f"packs/{args.pack}/{route.get('worker') or pack.get('worker')}"
+        agent = agent or route.get("lead") or pack.get("lead")
+    if not args.worker:
+        a.error("give --worker or --pack")
 
     folder = (ROOT / args.worker).resolve()
     if not (folder / "CLAUDE.md").exists():
@@ -63,6 +85,10 @@ def main():
     cmd = ["claude", "-p", FRAME + args.task, "--output-format", "json",
            "--permission-mode", mode, "--max-budget-usd", str(args.budget),
            "--add-dir", str(BRAIN), "--disallowedTools", *BLOCKED]
+    if (ROOT / "packs") in folder.parents:
+        cmd += ["--add-dir", str(ROOT)]
+    if agent:
+        cmd += ["--agent", agent]
     if args.model:
         cmd += ["--model", args.model]
 
@@ -91,6 +117,7 @@ def main():
     log.write_text(f"""---
 date: {now:%Y-%m-%d %H:%M}
 worker: {args.worker}
+agent: {agent or ""}
 status: {status}
 seconds: {seconds}
 cost_usd: {cost if cost is not None else ""}
@@ -115,7 +142,7 @@ session: {r.get("session_id", "")}
 ## Answer from the worker
 {text.strip()}
 """, encoding="utf-8")
-    print(json.dumps({"worker": args.worker, "status": status, "seconds": seconds, "cost_usd": cost,
+    print(json.dumps({"worker": args.worker, "agent": agent, "status": status, "seconds": seconds, "cost_usd": cost,
                       "delivered": delivered, "questions": questions, "denied": denied, "mode": mode,
                       "log": str(log.relative_to(ROOT))}, ensure_ascii=False, indent=1))
 

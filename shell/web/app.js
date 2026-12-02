@@ -220,7 +220,7 @@ const skillCards = (skills) => (skills.length ? `<div class="wr-approve-grid">${
 VIEWS['playbook/skills'] = async (main) => {
   const pb = pbCache = await api('/api/playbook');
   main.innerHTML = head('home', 'agents', 'Skills and agents', 'Everything the Chief of Staff, the operator and the apps can do, read from the skill folders. Same names as on disk.') +
-    sec('Agents', pb.agents.length) + `<div class="wr-approve-grid">${pb.agents.map((a) => `<article class="wr-card wr-ap"><div class="wr-ap-top"><b class="fa-skill">${esc(a.name)}</b><span class="wr-pill wr-st-none">basic</span></div><p>${esc(a.description)}</p><div class="wr-ap-foot"><code>${esc(a.path)}</code></div></article>`).join('')}</div>` +
+    sec('Agents', pb.agents.length) + `<div class="wr-approve-grid">${pb.agents.map((a) => `<article class="wr-card wr-ap"><div class="wr-ap-top"><b class="fa-skill">${esc(a.name)}</b><span class="wr-pill ${(a.label || 'basic') === 'basic' ? 'wr-st-none' : 'wr-st-done'}">${esc(a.label || 'basic')}</span></div><p>${esc(a.description)}</p><div class="wr-ap-foot"><code>${esc(a.path)}</code></div></article>`).join('')}</div>` +
     pb.groups.map((g) => sec(g.name, g.skills.length, `<span class="wr-more"><code>${esc(g.where)}</code></span>`) + skillCards(g.skills)).join('');
 };
 VIEWS['playbook/context'] = async (main) => {

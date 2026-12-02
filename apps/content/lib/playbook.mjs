@@ -8,6 +8,7 @@
 //   current   everything else
 import fs from 'node:fs';
 import path from 'node:path';
+const servesApp = (dir) => { try { const j = JSON.parse(fs.readFileSync(path.join(dir, 'pack.json'), 'utf8')); return !Array.isArray(j.modules) || j.modules.includes('content'); } catch { return true; } };
 
 const readIf = (p) => { try { return fs.readFileSync(p, 'utf8'); } catch { return null; } };
 const DAY = 86400000;
@@ -50,7 +51,7 @@ export function createPlaybook({ root, config, contextDir, examplesDir, usageFil
     const list = [].concat(config().packsPath || 'packs');
     for (const pp of list) {
       const packs = abs(pp);
-      try { for (const p of fs.readdirSync(packs, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) if (p.isDirectory()) out.push({ dir: path.join(packs, p.name, 'skills'), label: p.name }); } catch {}
+      try { for (const p of fs.readdirSync(packs, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) if (p.isDirectory() && !/^[_.]/.test(p.name) && servesApp(path.join(packs, p.name))) out.push({ dir: path.join(packs, p.name, 'skills'), label: p.name }); } catch {}
     }
     out.push({ dir: abs(config().skillsPath || 'skills'), label: 'basic' });
     return out;
