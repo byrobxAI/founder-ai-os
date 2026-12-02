@@ -1,0 +1,257 @@
+{
+  "version": 1,
+  "_note": "Made-up demo data of Fernhill Roasters. Every name, company and figure is invented. Dates like @d+2 are relative to today.",
+  "projects": [
+    {
+      "id": "demo-p01",
+      "name": "Office coffee setup",
+      "client": "Atelier Marisol",
+      "type": "Office setup",
+      "status": "in_progress",
+      "nextStep": "Do the work",
+      "deadline": "@d+4",
+      "start": "@d-10",
+      "notes": "Grinder on loan, weekly delivery on Thursday.",
+      "created": "@d-10",
+      "updated": "@d-1",
+      "tasks": [
+        {
+          "id": "demo-p01t0",
+          "title": "Choose the beans with the team",
+          "done": true,
+          "due": ""
+        },
+        {
+          "id": "demo-p01t1",
+          "title": "Deliver and set up the grinder",
+          "done": true,
+          "due": ""
+        },
+        {
+          "id": "demo-p01t2",
+          "title": "Short brew lesson for staff",
+          "done": false,
+          "due": ""
+        },
+        {
+          "id": "demo-p01t3",
+          "title": "First invoice",
+          "done": false,
+          "due": ""
+        }
+      ]
+    },
+    {
+      "id": "demo-p02",
+      "name": "Breakfast blend for Hotel Wren",
+      "client": "Hotel Wren",
+      "type": "Wholesale",
+      "status": "kickoff",
+      "nextStep": "Schedule kickoff",
+      "deadline": "@d+14",
+      "start": "@d-2",
+      "notes": "Waiting on the final volume per week.",
+      "created": "@d-2",
+      "updated": "@d-1",
+      "tasks": [
+        {
+          "id": "demo-p02t0",
+          "title": "Kickoff call",
+          "done": false,
+          "due": ""
+        },
+        {
+          "id": "demo-p02t1",
+          "title": "Roast three test batches",
+          "done": false,
+          "due": ""
+        },
+        {
+          "id": "demo-p02t2",
+          "title": "Tasting with the kitchen",
+          "done": false,
+          "due": ""
+        }
+      ]
+    },
+    {
+      "id": "demo-p03",
+      "name": "Trial box for Larkspur Studio",
+      "client": "Larkspur Studio",
+      "type": "Trial",
+      "status": "waiting",
+      "nextStep": "Wait for input",
+      "deadline": "@d+2",
+      "start": "@d-3",
+      "notes": "Needs the delivery address and the number of people.",
+      "created": "@d-3",
+      "updated": "@d-1",
+      "tasks": [
+        {
+          "id": "demo-p03t0",
+          "title": "Pack the trial box",
+          "done": true,
+          "due": ""
+        },
+        {
+          "id": "demo-p03t1",
+          "title": "Get the address",
+          "done": false,
+          "due": ""
+        },
+        {
+          "id": "demo-p03t2",
+          "title": "Ship",
+          "done": false,
+          "due": ""
+        }
+      ]
+    },
+    {
+      "id": "demo-p04",
+      "name": "Winter gift boxes",
+      "client": "Fernhill (own)",
+      "type": "Internal",
+      "status": "review",
+      "nextStep": "Internal review",
+      "deadline": "@d+6",
+      "start": "@d-15",
+      "notes": "Gift box for the webshop, 200 pieces.",
+      "created": "@d-15",
+      "updated": "@d-1",
+      "tasks": [
+        {
+          "id": "demo-p04t0",
+          "title": "Design the label",
+          "done": true,
+          "due": ""
+        },
+        {
+          "id": "demo-p04t1",
+          "title": "Order boxes",
+          "done": true,
+          "due": ""
+        },
+        {
+          "id": "demo-p04t2",
+          "title": "Test pack ten boxes",
+          "done": true,
+          "due": ""
+        },
+        {
+          "id": "demo-p04t3",
+          "title": "Photos for the webshop",
+          "done": false,
+          "due": ""
+        }
+      ]
+    },
+    {
+      "id": "demo-p05",
+      "name": "Staff workshop at Quayside Books",
+      "client": "Quayside Books",
+      "type": "Workshop",
+      "status": "planned",
+      "nextStep": "Send proposal",
+      "deadline": "@d+20",
+      "start": "@d+0",
+      "notes": "Saturday morning, four people.",
+      "created": "@d+0",
+      "updated": "@d-1",
+      "tasks": []
+    },
+    {
+      "id": "demo-p06",
+      "name": "Espresso for Bakehouse Elm",
+      "client": "Bakehouse Elm",
+      "type": "Wholesale",
+      "status": "ready",
+      "nextStep": "Hand over",
+      "deadline": "@d-1",
+      "start": "@d-20",
+      "notes": "Recipe agreed, first 10 kilo roasted.",
+      "created": "@d-20",
+      "updated": "@d-1",
+      "tasks": [
+        {
+          "id": "demo-p06t0",
+          "title": "Dial in the recipe",
+          "done": true,
+          "due": ""
+        },
+        {
+          "id": "demo-p06t1",
+          "title": "Roast first batch",
+          "done": true,
+          "due": ""
+        },
+        {
+          "id": "demo-p06t2",
+          "title": "Label the bags",
+          "done": true,
+          "due": ""
+        }
+      ]
+    },
+    {
+      "id": "demo-p07",
+      "name": "Coworking tasting night",
+      "client": "North Bank Coworking",
+      "type": "Event",
+      "status": "on_hold",
+      "nextStep": "Wait for input",
+      "deadline": "",
+      "start": "@d-12",
+      "notes": "On hold until the proposal is signed.",
+      "created": "@d-12",
+      "updated": "@d-1",
+      "tasks": [
+        {
+          "id": "demo-p07t0",
+          "title": "Pick a date",
+          "done": false,
+          "due": ""
+        },
+        {
+          "id": "demo-p07t1",
+          "title": "Bring the travel grinder",
+          "done": false,
+          "due": ""
+        }
+      ]
+    },
+    {
+      "id": "demo-p08",
+      "name": "Autumn coffee box",
+      "client": "Fernhill (own)",
+      "type": "Internal",
+      "status": "delivered",
+      "nextStep": "Archive",
+      "deadline": "@d-18",
+      "start": "@d-60",
+      "notes": "Shipped to all subscribers.",
+      "created": "@d-60",
+      "updated": "@d-1",
+      "tasks": [
+        {
+          "id": "demo-p08t0",
+          "title": "Choose the coffee",
+          "done": true,
+          "due": ""
+        },
+        {
+          "id": "demo-p08t1",
+          "title": "Pack",
+          "done": true,
+          "due": ""
+        },
+        {
+          "id": "demo-p08t2",
+          "title": "Ship",
+          "done": true,
+          "due": ""
+        }
+      ]
+    }
+  ]
+}

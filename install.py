@@ -57,7 +57,7 @@ def main():
         print("\n  Claude Code is the engine of the Chief of Staff and the operator: https://claude.com/claude-code")
 
     folders = ["company-brain/output/dispatch", "company-brain/output/mission-control",
-               "company-brain/output/weekly-reviews", "operator/output", "packs"]
+               "company-brain/output/weekly-reviews", "operator/output", "packs", "sales/drafts"]
     modules = json.loads((ROOT / "modules.json").read_text(encoding="utf-8")).get("modules", [])
     print("\nFolders:")
     for f in folders:

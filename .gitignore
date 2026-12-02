@@ -13,6 +13,10 @@ company-brain/raw/*
 !company-brain/raw/Archive/
 operator/output/*
 !operator/output/.gitkeep
+sales/leads.json
+sales/drafts/*
+!sales/drafts/README.md
+projects/projects.json
 packs/*
 !packs/README.md
 apps/*/packs/

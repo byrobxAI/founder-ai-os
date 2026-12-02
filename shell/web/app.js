@@ -1,23 +1,8 @@
 // Founder AI OS shell, front-end. Vanilla ES module on the workspace theme of the UI kit (/ui-kit/werkruimte.css).
 // The sidebar is the folder tree of the OS: groups, parts from modules.json, their sections. Nothing is posted or sent.
-import { icon, illustration } from '/ui-kit/werkruimte/icons.js';
-
-const $ = (sel, root = document) => root.querySelector(sel);
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-async function api(url, opts) {
-  const r = await fetch(url, opts && opts.body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, ...opts, body: JSON.stringify(opts.body) } : opts);
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || `Request failed (${r.status})`);
-  return j;
-}
-function toast(title, text = '') {
-  const t = document.createElement('div');
-  t.className = 'wr-toast fa-toast';
-  t.setAttribute('role', 'status');
-  t.innerHTML = `${illustration('plane')}<div><b>${esc(title)}</b>${text ? `<span>${esc(text)}</span>` : ''}</div>`;
-  document.body.append(t);
-  setTimeout(() => t.remove(), 4200);
-}
+import { $, esc, api, toast, route, go, head, empty, sec, stat, icon, illustration, money } from './lib.js';
+import { salesViews } from './sales.js';
+import { projectViews } from './projects.js';
 
 // ---------- tiny markdown renderer (escapes everything first; no raw HTML from files) ----------
 function md(src) {
@@ -56,18 +41,11 @@ const GROUPS = [
   { id: 'marketing', name: 'Marketing', os: 'marketing' },
   { id: 'operations', name: 'Operations', os: 'operations' },
 ];
-const SECTION_ICON = { today: 'today', approve: 'approvals', rhythm: 'calendar', overview: 'dashboard', knowledge: 'knowledge', wiki: 'notes', proposals: 'proposals', capture: 'plus', app: 'board', playbook: 'library' };
+const SECTION_ICON = { today: 'today', approve: 'approvals', rhythm: 'calendar', overview: 'dashboard', knowledge: 'knowledge', wiki: 'notes', proposals: 'proposals', capture: 'plus', app: 'board', playbook: 'library', leads: 'list', pipeline: 'pipeline', table: 'list', board: 'board' };
 const PART_ICON = { home: 'home', brain: 'brain', content: 'content', ads: 'ads', sales: 'sales', projects: 'projects', finance: 'finance' };
 const closed = new Set(JSON.parse((() => { try { return localStorage.getItem('faios-closed') || '[]'; } catch { return '[]'; } })()));
 const saveClosed = () => { try { localStorage.setItem('faios-closed', JSON.stringify([...closed])); } catch {} };
 
-function route() {
-  const h = location.hash.replace(/^#\/?/, '') || 'home/today';
-  const [path, q] = h.split('?');
-  const [part, section] = path.split('/');
-  return { part, section: section || '', params: new URLSearchParams(q || '') };
-}
-const go = (h) => { location.hash = `#/${h}`; };
 
 // ---------- shell ----------
 function sidebar() {
@@ -103,16 +81,10 @@ function sidebar() {
     </div></aside>`;
 }
 
-function head(os, ic, title, sub, extra = '') {
-  return `<div class="wr-p-icon" style="background:var(--wr-os-${os}-soft);color:var(--wr-os-${os})">${icon(ic)}</div>
-    <h1 class="wr-p-title">${esc(title)}</h1>${sub ? `<p class="wr-p-sub">${esc(sub)}</p>` : ''}
-    <div class="wr-p-props"><span>${icon('calendar', 'wr-ic-sm')}${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</span>${extra}</div>`;
-}
-const empty = (ill, text) => `<div class="wr-empty fa-empty">${illustration(ill)}<p>${esc(text)}</p></div>`;
-const sec = (title, n, more = '') => `<div class="wr-sec-head"><h2>${esc(title)}</h2>${n !== undefined && n !== '' ? `<span class="wr-n">${esc(n)}</span>` : ''}${more}</div>`;
-
 // ---------- views ----------
 const VIEWS = {};
+salesViews(VIEWS);
+projectViews(VIEWS);
 
 VIEWS['home/today'] = async (main) => {
   const t = await api('/api/today');
@@ -125,24 +97,32 @@ VIEWS['home/today'] = async (main) => {
     (q.items.length ? `<div class="wr-approve-grid">${q.items.slice(0, 6).map((i) => card(i)).join('')}</div>` : empty('flag', 'Nothing waits for you. A clear desk.')) +
     `<div class="wr-two fa-two">
       <section class="wr-card fa-pad">${sec('Delivered, last 7 days', t.delivered.length)}${t.delivered.length ? `<ul class="fa-list">${t.delivered.map((d) => `<li><b>${esc(d.task)}</b><small>${esc(d.date)} · ${esc(d.worker)} · ${esc(d.status)}</small></li>`).join('')}</ul>` : `<p class="wr-muted">Nothing logged yet. Send work with <code>/task</code> in Claude Code.</p>`}</section>
+      ${opsCard(t.operations)}
       <section class="wr-card fa-pad">${sec('Brain')}<ul class="fa-list"><li><b>${t.brain.pages} pages in knowledge</b><small>${t.brain.with_placeholders ? `${t.brain.with_placeholders} still empty. Run /start inside company-brain/.` : 'All filled in.'}</small></li><li><b>Last weekly review</b><small>${esc(t.brain.last_weekly_review || 'None yet. Run /week review on Friday.')}</small></li></ul></section>
     </div>`;
 };
-const stat = (label, n, ic) => `<div class="wr-card fa-stat"><span class="fa-stat-ic">${icon(ic)}</span><b>${esc(n)}</b><span>${esc(label)}</span></div>`;
-const SOURCE = { task: ['review', 'Task'], proposal: ['idea', 'Proposal'], post: ['sched', 'Post'] };
+const SOURCE = { task: ['review', 'Task'], proposal: ['idea', 'Proposal'], post: ['sched', 'Post'], outreach: ['write', 'Outreach draft'] };
+const on = (id) => S.modules.some((m) => m.id === id && m.enabled);
+function opsCard(o) {
+  if (!o || (!on('sales') && !on('projects'))) return '';
+  const rows = [];
+  if (on('sales')) rows.push(`<li><b><a href="#/sales/leads?due=todate&open=1">${o.sales.due_today} lead${o.sales.due_today === 1 ? '' : 's'} to follow up</a></b><small>${o.sales.open} open, ${o.sales.no_next_step} without a next step</small></li>`);
+  if (on('projects')) rows.push(`<li><b><a href="#/projects/table?deadline=week">${o.projects.due_week} project${o.projects.due_week === 1 ? '' : 's'} due this week</a></b><small>${o.projects.overdue} overdue, ${o.projects.ready} ready for delivery, ${o.projects.active} active</small></li>`);
+  return `<section class="wr-card fa-pad">${sec('Sales and Projects')}<ul class="fa-list">${rows.join('')}</ul></section>`;
+}
 function card(i, actions = false) {
   const [st, label] = SOURCE[i.source] || ['none', i.source];
-  const acts = actions && i.source === 'task'
-    ? `<button class="wr-btn wr-btn-primary" type="button" data-done="${esc(i.id)}">${icon('check', 'wr-ic-sm')}Done</button><button class="wr-btn wr-btn-ghost" type="button" data-back="${esc(i.id)}">Send back</button>`
+  const acts = actions && (i.source === 'task' || i.source === 'outreach')
+    ? `<button class="wr-btn wr-btn-primary" type="button" data-done="${esc(i.id)}">${icon('check', 'wr-ic-sm')}${i.source === 'outreach' ? 'Approve' : 'Done'}</button><button class="wr-btn wr-btn-ghost" type="button" data-back="${esc(i.id)}">Send back</button>`
     : `<span class="wr-muted fa-small">${esc(i.action || '')}</span>`;
   return `<article class="wr-card wr-hov wr-ap" data-id="${esc(i.id)}"><div class="wr-ap-top"><span class="wr-pill wr-st-${st}">${label}</span><span class="wr-tag">${icon('calendar')}${esc(i.date || 'no date')}</span></div>
-    <h3>${esc(i.title)}</h3>${i.path ? `<p><code>${esc(i.path)}</code></p>` : ''}<div class="wr-ap-foot">${acts}</div></article>`;
+    <h3>${esc(i.title)}</h3>${i.path ? `<p><a href="#/playbook/docs?path=${encodeURIComponent(i.path)}"><code>${esc(i.path)}</code></a></p>` : ''}<div class="wr-ap-foot">${acts}</div></article>`;
 }
 
 VIEWS['home/approve'] = async (main) => {
   const t = await api('/api/today');
   const items = t.queue.items;
-  main.innerHTML = head('home', 'approvals', 'Approve', 'One queue for everything that waits for you. Done or send back sets the status of a task. Nothing is sent or published.') +
+  main.innerHTML = head('home', 'approvals', 'Approve', 'One queue for everything that waits for you. Done, Approve or Send back sets the status of a task or an outreach draft. Nothing is sent or published: you send an approved draft yourself.') +
     sec('In the queue', items.length) +
     (items.length ? `<div class="wr-approve-grid">${items.map((i) => card(i, !S.demo)).join('')}</div>` : empty('tea', 'The queue is empty. New results from /task land here.')) +
     `<p class="wr-muted fa-note">Proposals are approved inside <code>company-brain/</code> with <code>/approve</code>. Posts are approved in the Content app.</p>`;
@@ -152,7 +132,7 @@ VIEWS['home/approve'] = async (main) => {
     const id = b.dataset.done || b.dataset.back, action = b.dataset.done ? 'done' : 'back';
     const note = action === 'back' ? prompt('What should change? (one line, optional)') ?? null : '';
     if (note === null) return;
-    try { await api('/api/approve', { body: { id, action, note } }); b.closest('.wr-ap').classList.add('wr-leaving'); toast(action === 'done' ? 'Marked as done' : 'Sent back'); setTimeout(render, 450); }
+    try { await api('/api/approve', { body: { id, action, note } }); b.closest('.wr-ap').classList.add('wr-leaving'); toast(action === 'done' ? (id.startsWith('outreach:') ? 'Approved. Send it yourself; nothing was sent.' : 'Marked as done') : 'Sent back'); setTimeout(render, 450); }
     catch (err) { toast('Not changed', err.message); }
   };
 };
@@ -231,9 +211,9 @@ async function partPlaybook(main, id) {
   const pb = pbCache || (pbCache = await api('/api/playbook'));
   const m = S.modules.find((x) => x.id === id);
   const g = pb.groups.find((x) => x.id === id) || { skills: [], where: `${m.path}skills/` };
-  main.innerHTML = head('marketing', 'library', `${m.name} playbook`, `What the agents know and can do for ${m.name}. Skills live in ${g.where}; an agent pack adds its own in packs/.`) +
+  main.innerHTML = head(m.group, 'library', `${m.name} playbook`, `What the agents know and can do for ${m.name}. Skills live in ${g.where}; an agent pack adds its own in packs/.`) +
     sec('Skills', g.skills.length) + skillCards(g.skills) +
-    `<p class="wr-muted fa-note">Context files (pillars, tone of voice, audience, offer) are edited in the app itself, under Playbook.</p>`;
+    (m.app ? `<p class="wr-muted fa-note">Context files (pillars, tone of voice, audience, offer) are edited in the app itself, under Playbook.</p>` : `<p class="wr-muted fa-note">Data and format: <a href="#/playbook/docs?path=${encodeURIComponent(m.path + 'README.md')}"><code>${esc(m.path)}README.md</code></a>. Without an agent pack the base agent operator does the work with these skills.</p>`);
 }
 const skillCards = (skills) => (skills.length ? `<div class="wr-approve-grid">${skills.map((s) => `<article class="wr-card wr-ap"><div class="wr-ap-top"><b class="fa-skill">${esc(s.name)}</b><span class="wr-pill ${s.label === 'basic' ? 'wr-st-none' : 'wr-st-done'}">${esc(s.label)}</span></div><p>${esc(s.description)}</p><div class="wr-ap-foot"><code>${esc(s.path)}</code></div></article>`).join('')}</div>` : empty('box', 'No skills here.'));
 
@@ -263,6 +243,11 @@ VIEWS['settings/integrations'] = async (main) => {
     `<div class="wr-card fa-rows">${it.items.map((i) => `<div class="fa-row"><span class="fa-dot ${i.on ? 'on' : ''}" aria-hidden="true"></span><span><b>${esc(i.name)}</b><small>${esc(i.detail)}</small></span><span class="wr-pill ${i.on ? 'wr-st-done' : 'wr-st-none'}">${i.on ? (i.kind === 'Runtime' ? 'Found' : 'Connected') : i.kind === 'Optional' ? 'Not set' : 'Missing'}</span></div>`).join('')}</div>` +
     sec('Parts', '', `<span class="wr-more">modules.json</span>`) +
     `<div class="wr-card fa-rows">${S.modules.map((m) => `<label class="fa-row"><span>${icon(PART_ICON[m.id] || 'board')}</span><span><b>${esc(m.name)}</b><small>${esc(m.path)} · agent: ${esc(m.agent)}</small></span>${m.group === 'home' || m.group === 'brain' ? '<span class="wr-muted fa-small">always on</span>' : `<input type="checkbox" role="switch" data-mod="${esc(m.id)}" ${m.enabled ? 'checked' : ''} ${S.demo ? 'disabled' : ''}>`}</label>`).join('')}</div>` +
+    sec('Money', '', `<span class="wr-more">used by Sales now, Finance later</span>`) +
+    `<form class="wr-card fa-pad fa-form fa-grid" id="money"><label class="fa-fld"><span>Base currency</span><select name="currency" ${S.demo ? 'disabled' : ''}><option value="">Choose</option>${S.currencies.map((c) => `<option${c === S.money.currency ? ' selected' : ''}>${c}</option>`).join('')}</select></label>
+      <label class="fa-fld"><span>Country and VAT preset</span><select name="country" ${S.demo ? 'disabled' : ''}>${S.vatPresets.map((v) => `<option value="${v.id}"${v.id === S.money.country ? ' selected' : ''}>${esc(v.name)}${v.rate != null ? `, ${v.rate}%` : ''}</option>`).join('')}</select></label>
+      <label class="fa-fld"><span>VAT rate in % (own rate)</span><input name="vat" type="number" min="0" max="50" step="0.1" value="${S.money.vat ?? ''}" ${S.demo ? 'disabled' : ''}></label>
+      <div class="fa-wide"><button class="wr-btn wr-btn-primary" type="submit" ${S.demo ? 'disabled' : ''}>Save</button> <span class="wr-muted fa-small">${S.demo ? 'Demo: made-up settings, read-only.' : 'Values in Sales show in this currency, without VAT. Stored in founder-ai-os.json.'}</span></div></form>` +
     sec('Appearance') +
     `<div class="wr-card fa-pad" role="radiogroup" aria-label="Theme"><div class="wr-seg fa-seg"><button type="button" role="radio" aria-checked="${theme !== 'dark'}" data-set-theme="light">${icon('sun', 'wr-ic-sm')}Light</button><button type="button" role="radio" aria-checked="${theme === 'dark'}" data-set-theme="dark">${icon('moon', 'wr-ic-sm')}Dark</button></div><p class="wr-muted fa-small">Shortcut: Shift + D. Remembered in this browser.</p></div>`;
   main.onchange = async (e) => {
@@ -271,6 +256,12 @@ VIEWS['settings/integrations'] = async (main) => {
     catch (err) { toast('Not changed', err.message); c.checked = !c.checked; }
   };
   main.onclick = (e) => { const b = e.target.closest('[data-set-theme]'); if (b) setTheme(b.dataset.setTheme); };
+  main.onsubmit = async (e) => {
+    e.preventDefault();
+    if (e.target.id !== 'money') return;
+    try { await api('/api/money', { body: Object.fromEntries(new FormData(e.target)) }); S = await api('/api/state'); toast('Saved', 'Money settings'); render(); }
+    catch (err) { toast('Not saved', err.message); }
+  };
 };
 
 // ---------- setup wizard ----------
@@ -279,12 +270,14 @@ function wizard() {
   document.getElementById('app').innerHTML = `<main class="fa-wizard"><div class="wr-card fa-wiz">
     <div class="wr-p-icon" style="background:var(--wr-moss-soft);color:var(--wr-moss)">${icon('agents')}</div>
     <h1 class="wr-p-title">Set up Founder AI OS</h1>
-    <p class="wr-p-sub">Four questions. Your answers go into a raw note in your brain; <code>/start</code> in Claude Code turns them into pages. Nothing leaves this computer.</p>
+    <p class="wr-p-sub">A few questions. Your answers go into a raw note in your brain; <code>/start</code> in Claude Code turns them into pages. Nothing leaves this computer.</p>
     <form id="wiz" class="fa-form">
       <label for="w-name">Company name</label><input id="w-name" required autocomplete="organization">
       <label for="w-one">What you do, in one line</label><input id="w-one" placeholder="We roast coffee and sell it online and in our coffee bar.">
       <label for="w-aud">Who you do it for</label><input id="w-aud" placeholder="Home brewers and small offices in our region.">
       <label for="w-goal">Your goal for the next 90 days</label><input id="w-goal">
+      <label for="w-cur">Base currency</label><select id="w-cur"><option value="">Choose later</option>${S.currencies.map((c) => `<option>${c}</option>`).join('')}</select>
+      <label for="w-country">Country and VAT preset</label><select id="w-country"><option value="">Choose later</option>${S.vatPresets.filter((v) => v.id !== 'custom').map((v) => `<option value="${v.id}">${esc(v.name)}${v.rate ? `, ${v.rate}%` : ''}</option>`).join('')}</select>
       <fieldset><legend>Parts to switch on</legend>${marketing.map((m) => `<label class="fa-check"><input type="checkbox" value="${esc(m.id)}" checked> ${esc(m.name)}</label>`).join('')}</fieldset>
       <p class="fa-err" id="w-err" role="alert"></p>
       <div class="fa-wiz-acts"><button class="wr-btn wr-btn-primary" type="submit">Start</button><span class="wr-muted fa-small">Want to look around first? Run <code>npm run demo</code> for a made-up company.</span></div>
@@ -293,7 +286,7 @@ function wizard() {
   $('#wiz').onsubmit = async (e) => {
     e.preventDefault();
     try {
-      await api('/api/setup', { body: { company: $('#w-name').value, oneLine: $('#w-one').value, audience: $('#w-aud').value, goal: $('#w-goal').value, modules: [...document.querySelectorAll('#wiz fieldset input:checked')].map((i) => i.value) } });
+      await api('/api/setup', { body: { company: $('#w-name').value, oneLine: $('#w-one').value, audience: $('#w-aud').value, goal: $('#w-goal').value, currency: $('#w-cur').value, country: $('#w-country').value, modules: [...document.querySelectorAll('#wiz fieldset input:checked')].map((i) => i.value) } });
       S = await api('/api/state'); go('home/today'); render();
     } catch (err) { $('#w-err').textContent = err.message; }
   };

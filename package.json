@@ -1,6 +1,6 @@
 {
   "name": "founder-ai-os",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "private": true,
   "description": "Founder AI OS by byrobxAI: run your company with Claude Code, in plain local files.",
   "license": "MIT",

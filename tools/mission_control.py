@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Mission Control of Founder AI OS. Reads files only, no network.
 
-Collects from this folder: the approval queue (task logs, proposals in the brain, posts ready in Content), what
-was delivered in the last 7 days, the state of the brain and which modules are on. Prints markdown, or with --out
+Collects from this folder: the approval queue (task logs, proposals in the brain, posts ready in Content, outreach
+drafts in Sales), what was delivered in the last 7 days, follow-ups in Sales and deadlines in Projects, the state of
+the brain and which modules are on. Prints markdown, or with --out
 writes company-brain/output/mission-control/today.md, today.html and queue.json.
 
 Usage (from the root folder):
@@ -12,9 +13,10 @@ Usage (from the root folder):
   python3 tools/mission_control.py --json       # everything as JSON (used by the app, shell/server.mjs)
   python3 tools/mission_control.py --done task:<name> --note "..."
   python3 tools/mission_control.py --back task:<name> --note "..."
+  python3 tools/mission_control.py --done outreach:<name>     # approve an outreach draft (you send it yourself)
 
 Writes only in company-brain/output/. The one write outside mission-control/ is --done/--back, which changes
-the status line of one task log.
+the status line of one task log or one outreach draft in sales/drafts/. Nothing is ever sent.
 """
 import argparse, datetime as dt, html, json, os, re, sys
 from pathlib import Path
@@ -26,6 +28,7 @@ BRAIN = ROOT / "company-brain"
 OUT = BRAIN / "output" / "mission-control"
 QUEUE = OUT / "queue.json"
 LOGS = BRAIN / "output" / "dispatch"
+DRAFTS = ROOT / "sales" / "drafts"
 TODAY = dt.date.today()
 OPEN_STATUS = {"ready", "waiting-for-founder", "error"}
 
@@ -93,8 +96,16 @@ def build_queue():
                 items.append({"id": f"post:{x.get('id')}", "source": "post", "date": x.get("date", ""),
                               "title": short(x.get("caption") or x.get("name") or "post"),
                               "action": "Approve in the Content app (apps/content, npm start)."})
+    for f in sorted(DRAFTS.glob("*.md")) if DRAFTS.exists() else []:
+        if f.name.lower() == "readme.md":
+            continue
+        fm, body = frontmatter(f)
+        if fm.get("status") == "draft":
+            items.append({"id": f"outreach:{f.stem}", "source": "outreach", "date": fm.get("date", "")[:10],
+                          "title": f"Outreach draft: {fm.get('company') or f.stem}", "path": str(f.relative_to(ROOT)),
+                          "action": "Read the draft. Approve, then send it yourself; nothing is sent from here."})
     data = {"made": dt.datetime.now().isoformat(timespec="seconds"), "count": len(items),
-            "per_source": {s: sum(1 for i in items if i["source"] == s) for s in ("task", "proposal", "post")},
+            "per_source": {s: sum(1 for i in items if i["source"] == s) for s in ("task", "proposal", "post", "outreach")},
             "items": items}
     if os.environ.get("FOUNDER_AI_OS_READONLY") != "1":  # the demo in the app only reads
         OUT.mkdir(parents=True, exist_ok=True)
@@ -129,10 +140,49 @@ def brain_state():
             "last_weekly_review": reviews[-1].stem if reviews else None}
 
 
+def rel_dates(v):
+    # demo files use "@d+3" style dates, relative to today
+    if isinstance(v, str) and re.fullmatch(r"@d[+-]\d+", v):
+        return str(TODAY + dt.timedelta(days=int(v[2:])))
+    if isinstance(v, list):
+        return [rel_dates(x) for x in v]
+    if isinstance(v, dict):
+        return {k: rel_dates(x) for k, x in v.items()}
+    return v
+
+
+def operations():
+    """Follow-ups in Sales and deadlines in Projects, read from sales/leads.json and projects/projects.json."""
+    week = str(TODAY + dt.timedelta(days=6))
+    today = str(TODAY)
+    def load(rel, key):
+        try:
+            return rel_dates(json.loads((ROOT / rel).read_text(encoding="utf-8"))).get(key, [])
+        except (OSError, json.JSONDecodeError):
+            return []
+    leads = [l for l in load("sales/leads.json", "leads") if l.get("stage") not in ("won", "lost", "nurture")]
+    projects = [p for p in load("projects/projects.json", "projects") if p.get("status") not in ("delivered", "stopped")]
+    return {
+        "sales": {"open": len(leads),
+                  "due_today": sum(1 for l in leads if l.get("nextDate") and l["nextDate"] <= today),
+                  "no_next_step": sum(1 for l in leads if not l.get("nextAction") and not l.get("nextDate")),
+                  "follow_up": [{"company": l.get("company", ""), "next": l.get("nextAction", ""), "date": l.get("nextDate", "")}
+                                for l in sorted(leads, key=lambda x: x.get("nextDate") or "9999") if l.get("nextDate") and l["nextDate"] <= today][:8]},
+        "projects": {"active": len(projects),
+                     "overdue": sum(1 for p in projects if p.get("deadline") and p["deadline"] < today),
+                     "due_week": sum(1 for p in projects if p.get("deadline") and today <= p["deadline"] <= week),
+                     "ready": sum(1 for p in projects if p.get("status") == "ready")},
+    }
+
+
 def set_status(item_id, new, note):
-    if not item_id.startswith("task:"):
-        sys.exit("Only task items can be set here. Proposals are approved inside company-brain/, posts in the app.")
-    f = LOGS / f"{item_id[5:]}.md"
+    if item_id.startswith("outreach:"):
+        f = DRAFTS / f"{item_id[9:]}.md"
+        new = {"done": "approved", "sent-back": "sent-back"}.get(new, new)
+    elif item_id.startswith("task:"):
+        f = LOGS / f"{item_id[5:]}.md"
+    else:
+        sys.exit("Only tasks and outreach drafts can be set here. Proposals are approved inside company-brain/, posts in the app.")
     if not f.exists():
         sys.exit(f"Not found: {f.relative_to(ROOT)}")
     text = f.read_text(encoding="utf-8")
@@ -147,7 +197,8 @@ def set_status(item_id, new, note):
 def markdown(q, rows, brain, mods):
     out = [f"# Today, {TODAY:%A %d %B %Y}", "",
            f"Waiting for you: **{q['count']}** (tasks {q['per_source']['task']}, proposals "
-           f"{q['per_source']['proposal']}, posts {q['per_source']['post']}). Delivered in 7 days: **{len(rows)}**.",
+           f"{q['per_source']['proposal']}, posts {q['per_source']['post']}, outreach drafts {q['per_source']['outreach']}). "
+           f"Delivered in 7 days: **{len(rows)}**.",
            "", "<!-- BRIEFING -->", "", "## Waiting for you", ""]
     out += [f"- `{i['id']}` {i['title']} ({i['date'] or 'no date'}). {i['action']}" for i in q["items"]] or ["- Nothing."]
     out += ["", "## Delivered, last 7 days", ""]
@@ -155,7 +206,13 @@ def markdown(q, rows, brain, mods):
     out += ["", "## Brain", "",
             f"- Pages in knowledge/: {brain['pages']}, still with placeholders: {brain['with_placeholders']}"
             + (" (run /start inside company-brain/)" if brain["with_placeholders"] else ""),
-            f"- Last weekly review: {brain['last_weekly_review'] or 'none yet'}", "", "## Modules", ""]
+            f"- Last weekly review: {brain['last_weekly_review'] or 'none yet'}", ""]
+    ops = operations()
+    if ops["sales"]["open"] or ops["projects"]["active"]:
+        out += ["## Sales and Projects", "",
+                f"- Leads to follow up today or overdue: {ops['sales']['due_today']} (open leads: {ops['sales']['open']}, without a next step: {ops['sales']['no_next_step']})",
+                f"- Projects overdue: {ops['projects']['overdue']}, due this week: {ops['projects']['due_week']}, ready for delivery: {ops['projects']['ready']}", ""]
+    out += ["## Modules", ""]
     out += [f"- {m.get('name', m.get('id'))}: {'on' if m.get('enabled') else 'off'} · agent {m.get('agent', 'basic')}"
             for m in mods] or ["- modules.json not found."]
     return "\n".join(out) + "\n"
@@ -224,7 +281,7 @@ def main():
         return
     rows, brain, mods = delivered(), brain_state(), modules()
     if args.json:
-        print(json.dumps({"date": str(TODAY), "queue": q, "delivered": rows, "brain": brain,
+        print(json.dumps({"date": str(TODAY), "queue": q, "delivered": rows, "brain": brain, "operations": operations(),
                           "modules": [{"id": m.get("id"), "name": m.get("name"), "enabled": m.get("enabled"), "agent": m.get("agent", "basic")} for m in mods]},
                          ensure_ascii=False))
         return

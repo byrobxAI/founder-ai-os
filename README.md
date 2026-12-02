@@ -1,10 +1,10 @@
 # Founder AI OS
 
-by byrobxAI · version 0.9 · MIT · [byrobxai.com](https://byrobxai.com)
+by byrobxAI · version 0.10 · MIT · [byrobxai.com](https://byrobxai.com)
 
 Founder AI OS is an operating system for running your company with Claude Code. It gives you a company brain that
 remembers what is true, a Chief of Staff that plans and routes work, a daily Mission Control, one approval queue,
-and local apps for content and ads. Everything runs on your own computer, in plain files you can read.
+local apps for content and ads, and Sales and Projects for the work itself. Everything runs on your own computer, in plain files you can read.
 
 ![Founder AI OS: Today, Approve, Brain, the Content app and dark mode, with the made-up demo company Fernhill Roasters](docs/images/founder-ai-os-tour.gif)
 
@@ -14,7 +14,7 @@ and local apps for content and ads. Everything runs on your own computer, in pla
 
 | Part | What it does |
 |---|---|
-| **The app** (`shell/`) | One local app with your OS as a tree in the sidebar: Home (Today, Approve, Week and month), Brain, Marketing (Content, Ads), Playbook and Settings. A setup wizard on first start, a demo company, light and dark |
+| **The app** (`shell/`) | One local app with your OS as a tree in the sidebar: Home (Today, Approve, Week and month), Brain, Marketing (Content, Ads), Operations (Sales, Projects), Playbook and Settings. A setup wizard on first start, a demo company, light and dark |
 | **Company Brain** (`company-brain/`) | Knowledge, wiki, decisions and proposals. Every page has an owner, a source and a review date. Claude proposes changes, you approve them |
 | **Chief of Staff** (root folder) | Knows your company from the brain, turns a request into tasks, routes them and reports back. Does no hands-on work itself |
 | **Rhythm** | Five commands: `/today`, `/week`, `/month`, `/approve`, `/task` |
@@ -22,6 +22,8 @@ and local apps for content and ads. Everything runs on your own computer, in pla
 | **Operator** (`operator/`) | The base agent. Takes every task with simple, solid skills until you add a specialist pack |
 | **Content** (`apps/content/`) | Plan a month of social posts: drop in photos, write hooks first, then captions, check your pillar mix, approve every post |
 | **Ads** (`apps/ads/`) | A board for static ads and an editor where every text is a layer. Export PNG. Bring your own image key or import images |
+| **Sales** (`sales/`) | Leads as a table: choose columns, sort, group, combine filters, fixed views plus your own. Edit stage, label and next action in the row, change many leads at once, drag on the pipeline. Log contact keeps a next step on every lead. Outreach drafts go to Approve; nothing is sent |
+| **Projects** (`projects/`) | Table with status, type, next step and progress from tasks; filters and views; Mark delivered in one click; drag on the board. Statuses include Kickoff planned and Ready for delivery |
 | **UI kit** (`ui-kit/`) | The shared look of the apps and Mission Control, light and dark |
 
 Nothing is posted, sent or paid by Founder AI OS. Everything lands as a file or a proposal and waits for your yes.
@@ -44,7 +46,8 @@ npm start          # your own company: http://localhost:4780
 npm run demo       # a made-up demo company, read-only: http://localhost:4785
 ```
 
-The first start opens a short setup wizard (company name, what you do, for whom, your goal). Then:
+The first start opens a short setup wizard (company name, what you do, for whom, your goal, base currency and
+country for VAT). Then:
 
 1. Open the folder in Claude Code: run `claude` in the folder.
 2. Go into `company-brain/` and run `/start`. It reads your setup answers, asks the rest and writes the brain pages
@@ -53,7 +56,8 @@ The first start opens a short setup wizard (company name, what you do, for whom,
 
 Content and Ads are their own apps. Start them from the app (Marketing > Content > Open app) or with `npm start`
 inside `apps/content` (http://localhost:4790) or `apps/ads` (http://localhost:4800). The app needs no database
-server: everything is a file in this folder.
+server: everything is a file in this folder. Sales and Projects run inside the app (Operations) and keep their data in
+`sales/leads.json` and `projects/projects.json`; the formats are in `sales/README.md` and `projects/README.md`.
 
 ## The rhythm
 
@@ -63,7 +67,7 @@ server: everything is a file in this folder.
 | `/week plan` | Monday | your goals become at most eight tasks, sent out after your yes |
 | `/week review` | Friday | what was delivered, what waits, three priorities for next week |
 | `/month review` · `/month plan` | first working day | the month next to your goals, three priorities |
-| `/approve` | any time | one queue for task results, brain proposals and posts |
+| `/approve` | any time | one queue for task results, brain proposals, posts and outreach drafts |
 | `/task <what>` | any time | one piece of work to the right worker, with a log |
 
 ## What the operator does
@@ -87,6 +91,8 @@ company-brain/       the memory of your company
 operator/            the base agent's workspace
 apps/content/        Content app
 apps/ads/            Ads app
+sales/               Sales: leads.json, outreach drafts, base skills
+projects/            Projects: projects.json, base skill
 ui-kit/              shared styles
 tools/               Mission Control
 packs/               agent packs you add (empty by default)
@@ -96,9 +102,15 @@ The menu of each app follows these folders, so what you see in the app has the s
 
 ## Your data
 
-Your raw notes, task results, posts, ads, keys and logs stay on your computer and are ignored by git (see
+Your raw notes, task results, posts, ads, leads, projects, outreach drafts, keys and logs stay on your computer and are ignored by git (see
 `.gitignore`). The brain pages you fill in (`company-brain/knowledge/`, `company-brain/wiki/`) are files in this
 folder: keep your copy private and never push it to a public fork. There is no telemetry and no account.
+
+## Money settings
+
+Settings > Money holds your base currency and your country with a VAT preset (Netherlands, Belgium, Germany, France,
+United Kingdom, United States without VAT, or your own rate). Sales shows values in that currency, without VAT. The
+Finance part will use the same setting.
 
 ## Support
 

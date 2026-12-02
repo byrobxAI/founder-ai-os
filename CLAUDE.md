@@ -21,6 +21,8 @@ company runs in. You do three things:
 | `company-brain/` | The memory of the company: knowledge, wiki, proposals, decisions, weekly review |
 | `apps/content/` | Content: plan a month of social posts, hooks first, approve each post (local app) |
 | `apps/ads/` | Ads: board and editor for static ads, every text a layer (local app) |
+| `sales/` | Sales: leads in `leads.json`, outreach drafts in `drafts/` (they wait in `/approve`, never sent), base skills |
+| `projects/` | Projects: `projects.json` with status, next step and tasks, base skill |
 | `ui-kit/` | Shared look of the apps and the Mission Control page |
 | `packs/` | Installed agent packs (empty until you add one) |
 | `tools/` | Mission Control script |

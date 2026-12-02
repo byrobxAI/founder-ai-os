@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.10.0 (2026-12-02)
+
+- **Sales** (Operations > Sales, data in `sales/leads.json`): Overview, Leads, Pipeline and a page per lead with its
+  timeline.
+  - Leads as a table: choose and hide columns, sort on any column, group by stage, label, source, sector or batch.
+  - Filters that combine: stage, label, source, channel, service, sector, city, language, batch, score from and to,
+    next action overdue, today or within 7 days, no next step, no contact for 7, 14 or 30 days, open only. Filters
+    live in the address, so a view is a link.
+  - Fixed views (Follow up today, Hot without a next step, New from lead magnet, To qualify, Outreach ready, Quiet
+    14+ days, Nurture) plus your own saved views.
+  - Log contact: channel, note, next action and date (both required). Last contact becomes today.
+  - Edit stage, label, next action and date right in the row. Bulk: stage, label, next action, outreach drafts.
+    Undo after every bulk change and stage change.
+  - Pipeline: drag a lead to another stage, with Undo.
+  - Outreach drafts are files in `sales/drafts/` and wait in Approve. Approve marks them approved; you send them
+    yourself. Nothing is ever sent.
+  - Fields: language, batch, company size and sector keywords next to the usual ones.
+- **Projects** (Operations > Projects, data in `projects/projects.json`): Overview, Table, Board and a page per
+  project.
+  - Change the status anywhere: in the table row, by dragging on the board, on the project page, or with Mark
+    delivered. With Undo.
+  - Table with type, next step and progress (share of done tasks). Filters: status, type, client, deadline,
+    progress, show delivered. Fixed views: Active, Waiting for client, Due this week, Overdue, Ready for delivery,
+    Delivered, plus your own.
+  - Two statuses added: Kickoff planned and Ready for delivery.
+- Base skills `lead-update`, `outreach-draft` (Sales) and `project-update` (Projects) for Claude Code.
+- Settings > Money: base currency and country with a VAT preset or your own rate, also in the setup wizard. Sales
+  shows values in that currency.
+- Today shows follow-ups and deadlines; Mission Control counts outreach drafts in the queue.
+- Demo company Fernhill Roasters has made-up leads, an outreach draft and projects. In demo mode Sales and Projects
+  work on a copy in memory and never write to disk.
+
 ## 0.9.0 (2026-12-08), first open release
 
 - The app (`shell/`, `npm start`): your OS as a tree in the sidebar, read from `modules.json`. Home with Today and

@@ -2,15 +2,161 @@
   "_note": "Register of the parts of Founder AI OS. The app (shell/), Mission Control and the Chief of Staff read this file. 'agent' is 'basic' (the base agent operator and the base skills) or the id of an installed agent pack. Only parts that exist are listed. 'sections' are the items under the part in the sidebar; their names follow the folders.",
   "version": 1,
   "modules": [
-    { "id": "home", "group": "home", "name": "Home", "enabled": true, "agent": "basic", "path": "tools/",
-      "sections": [ { "id": "today", "name": "Today" }, { "id": "approve", "name": "Approve" }, { "id": "rhythm", "name": "Week and month" } ] },
-    { "id": "brain", "group": "brain", "name": "Brain", "enabled": true, "agent": "basic", "path": "company-brain/",
-      "sections": [ { "id": "overview", "name": "Overview" }, { "id": "knowledge", "name": "Knowledge" }, { "id": "wiki", "name": "Wiki" }, { "id": "proposals", "name": "Proposals" }, { "id": "capture", "name": "Capture" } ] },
-    { "id": "content", "group": "marketing", "name": "Content", "enabled": true, "agent": "basic", "path": "apps/content/", "standalone": true,
-      "app": { "start": "npm start", "port": 4790, "demoPort": 4795, "demo": { "env": { "CONTENT_OS_DEMO": "1" } } },
-      "sections": [ { "id": "app", "name": "Open app" }, { "id": "playbook", "name": "Playbook" } ] },
-    { "id": "ads", "group": "marketing", "name": "Ads", "enabled": true, "agent": "basic", "path": "apps/ads/", "standalone": true,
-      "app": { "start": "npm start", "port": 4800 },
-      "sections": [ { "id": "app", "name": "Open app" }, { "id": "playbook", "name": "Playbook" } ] }
+    {
+      "id": "home",
+      "group": "home",
+      "name": "Home",
+      "enabled": true,
+      "agent": "basic",
+      "path": "tools/",
+      "sections": [
+        {
+          "id": "today",
+          "name": "Today"
+        },
+        {
+          "id": "approve",
+          "name": "Approve"
+        },
+        {
+          "id": "rhythm",
+          "name": "Week and month"
+        }
+      ]
+    },
+    {
+      "id": "brain",
+      "group": "brain",
+      "name": "Brain",
+      "enabled": true,
+      "agent": "basic",
+      "path": "company-brain/",
+      "sections": [
+        {
+          "id": "overview",
+          "name": "Overview"
+        },
+        {
+          "id": "knowledge",
+          "name": "Knowledge"
+        },
+        {
+          "id": "wiki",
+          "name": "Wiki"
+        },
+        {
+          "id": "proposals",
+          "name": "Proposals"
+        },
+        {
+          "id": "capture",
+          "name": "Capture"
+        }
+      ]
+    },
+    {
+      "id": "content",
+      "group": "marketing",
+      "name": "Content",
+      "enabled": true,
+      "agent": "basic",
+      "path": "apps/content/",
+      "standalone": true,
+      "app": {
+        "start": "npm start",
+        "port": 4790,
+        "demoPort": 4795,
+        "demo": {
+          "env": {
+            "CONTENT_OS_DEMO": "1"
+          }
+        }
+      },
+      "sections": [
+        {
+          "id": "app",
+          "name": "Open app"
+        },
+        {
+          "id": "playbook",
+          "name": "Playbook"
+        }
+      ]
+    },
+    {
+      "id": "ads",
+      "group": "marketing",
+      "name": "Ads",
+      "enabled": true,
+      "agent": "basic",
+      "path": "apps/ads/",
+      "standalone": true,
+      "app": {
+        "start": "npm start",
+        "port": 4800
+      },
+      "sections": [
+        {
+          "id": "app",
+          "name": "Open app"
+        },
+        {
+          "id": "playbook",
+          "name": "Playbook"
+        }
+      ]
+    },
+    {
+      "id": "sales",
+      "group": "operations",
+      "name": "Sales",
+      "enabled": true,
+      "agent": "basic",
+      "path": "sales/",
+      "sections": [
+        {
+          "id": "overview",
+          "name": "Overview"
+        },
+        {
+          "id": "leads",
+          "name": "Leads"
+        },
+        {
+          "id": "pipeline",
+          "name": "Pipeline"
+        },
+        {
+          "id": "playbook",
+          "name": "Playbook"
+        }
+      ]
+    },
+    {
+      "id": "projects",
+      "group": "operations",
+      "name": "Projects",
+      "enabled": true,
+      "agent": "basic",
+      "path": "projects/",
+      "sections": [
+        {
+          "id": "overview",
+          "name": "Overview"
+        },
+        {
+          "id": "table",
+          "name": "Table"
+        },
+        {
+          "id": "board",
+          "name": "Board"
+        },
+        {
+          "id": "playbook",
+          "name": "Playbook"
+        }
+      ]
+    }
   ]
 }
