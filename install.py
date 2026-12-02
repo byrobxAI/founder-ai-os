@@ -40,6 +40,8 @@ def check(name, cmd, minimum=None):
 
 
 PACK_REQUIRED = ["schema", "id", "name", "version", "modules", "worker", "lead", "routes"]
+# a skill pack ("type": "skills") only adds skills in skills/: no team folder, no routes, no menu label
+SKILL_PACK_REQUIRED = ["schema", "id", "name", "version"]
 
 
 def read_packs():
@@ -56,7 +58,8 @@ def read_packs():
         except json.JSONDecodeError as e:
             found.append(({"id": d.name}, [f"pack.json is not valid JSON ({e})"]))
             continue
-        problems += [f"pack.json misses '{k}'" for k in PACK_REQUIRED if k not in pack]
+        required = SKILL_PACK_REQUIRED if pack.get("type") == "skills" else PACK_REQUIRED
+        problems += [f"pack.json misses '{k}'" for k in required if k not in pack]
         if pack.get("schema") not in (1,):
             problems.append(f"unknown schema {pack.get('schema')}")
         if pack.get("id") != d.name:
@@ -88,6 +91,9 @@ def register_packs(modules_doc, remove=None, dry=False):
             lines.append(f"  {pid}: NOT installed: " + "; ".join(problems))
             continue
         lines.append(f"  {pid} {pack.get('version')}: {pack.get('name')}")
+        if pack.get("type") == "skills":
+            lines.append("    skill pack: its skills in skills/ are available; no part changes its agent")
+            continue
         for mid in pack.get("modules", []):
             m = mods.get(mid)
             if not m:
@@ -101,7 +107,7 @@ def register_packs(modules_doc, remove=None, dry=False):
             else:
                 lines.append(f"    {mid}: {pid} (unchanged)")
     # a module that names a pack that is no longer there falls back to basic
-    present = {p.get("id") for p, pr in packs if not pr}
+    present = {p.get("id") for p, pr in packs if not pr and p.get("type") != "skills"}
     for m in mods.values():
         if m.get("agent") not in ("basic", None) and m["agent"] not in present and m["agent"] != remove:
             lines.append(f"  {m['id']}: pack {m['agent']} not found in packs/ -> basic")

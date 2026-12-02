@@ -54,7 +54,9 @@ function addons() {
 function studioModules() {
   return addons().studios.filter((x) => x.installed).map((x) => ({
     id: x.id, group: (x.menu && x.menu.group) || 'marketing', name: (x.menu && x.menu.name) || x.name, enabled: true, agent: 'studio',
-    path: `apps/${x.id}/`, standalone: true, addon: true, ...(x.app && x.app.port ? { app: { start: x.app.start || 'npm start', port: x.app.port } } : {}),
+    path: `apps/${x.id}/`, standalone: true, addon: true,
+    // start, port, and for demo mode demoPort plus the env or args that put the studio on its own sample data
+    ...(x.app && x.app.port ? { app: { start: x.app.start || 'npm start', port: x.app.port, ...(x.app.demoPort ? { demoPort: x.app.demoPort } : {}), ...(x.app.demo ? { demo: x.app.demo } : {}) } } : {}),
     sections: [{ id: 'app', name: 'Open app' }],
   }));
 }
@@ -192,7 +194,7 @@ function installedPacks() {
     try {
       const j = JSON.parse(fs.readFileSync(path.join(ROOT, 'packs', d.name, 'pack.json'), 'utf8'));
       if (j.id !== d.name) continue;
-      out.push({ id: j.id, name: j.name || j.id, version: j.version || '', modules: Array.isArray(j.modules) ? j.modules : [], worker: j.worker, lead: j.lead, summary: j.summary || '' });
+      out.push({ id: j.id, type: j.type || 'team', name: j.name || j.id, version: j.version || '', modules: Array.isArray(j.modules) ? j.modules : [], worker: j.worker, lead: j.lead, summary: j.summary || '' });
     } catch {}
   }
   return out;
@@ -209,6 +211,8 @@ function playbook() {
   const packs = installedPacks();
   for (const p of packs) {
     groups.push({ id: `pack-${p.id}`, name: p.name, where: `packs/${p.id}/skills/`, skills: skillsIn(path.join(ROOT, 'packs', p.id, 'skills'), p.id, `packs/${p.id}`) });
+    // a skill pack (type "skills") has no team folder: only its skills/ count
+    if (p.type === 'skills' && !p.worker) continue;
     const team = path.join(ROOT, 'packs', p.id, p.worker || p.id, '.claude', 'skills');
     groups.push({ id: `pack-${p.id}-team`, name: `${p.name}: team`, where: `packs/${p.id}/${p.worker || p.id}/.claude/skills/`, skills: skillsIn(team, p.id, `packs/${p.id}/${p.worker || p.id}`) });
   }

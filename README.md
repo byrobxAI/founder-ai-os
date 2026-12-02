@@ -107,12 +107,15 @@ The menu of each app follows these folders, so what you see in the app has the s
 
 Founder AI OS works fully on its own. Two kinds of add-ons build on it, both listed in `addons.json`:
 
-- **Studios** are separate apps that make the work: Design Studio (Visual), Reel Studio (Video) and Website Studio
-  (Website, with SEO and GEO). Until a studio is installed, its item shows in the Marketing menu, a little lighter,
-  with a small lock and a page about what it does. Put the studio folder in `apps/<id>/` and the item becomes a real
-  part of the menu.
+- **Studios** are separate apps that make the work: Design Studio (Visual), Reel Studio (Video), Photo & Video
+  Studio (Photo & Video), Avatar Studio (Avatar), Website Studio (Website, with SEO and GEO) and Email Studio
+  (Email). Until a studio is installed, its item shows in the Marketing menu, a little lighter, with a small lock and
+  a page about what it does. Put the studio folder in `apps/<id>/` and the item becomes a real part of the menu: start
+  it from there (each studio has its own port, and a demo mode when Founder AI OS runs with `--demo`).
 - **Agent teams** are agent packs for one part: content, ads, sales, projects and finance. Put the pack in
   `packs/<id>/` and run `python3 install.py` (see "Agent packs" above).
+- **Skill packs** add skills without a team, such as the reel edit pack that comes with Reel Studio
+  (`packs/reel-edit/`). `python3 install.py` checks them; they do not change the agent of a part.
 
 Settings > Add-ons shows what is installed and how to add the rest. Links to byrobxai.com only carry
 `?ref=founder-ai-os`. Switch off **Show add-on hints** there and the locked menu items, the hints and the

@@ -50,6 +50,7 @@ jobs:
           curl -sf http://127.0.0.1:4790/ > /dev/null || (cat /tmp/content.log; exit 1)
           curl -sf http://127.0.0.1:4800/api/config > /dev/null || (cat /tmp/ads.log; exit 1)
           python3 tools/test_packs.py
+          python3 tools/test_addons.py
       - name: Repository check (brand-free, no secrets, no prices)
         run: node scripts/check-repo.mjs
       - name: Language check (English only)

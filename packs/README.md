@@ -32,6 +32,12 @@ packs/<pack-id>/
 
 Only `schema`, `id`, `name`, `version`, `modules`, `worker`, `lead` and `routes` are required for installing.
 
+## Skill packs
+
+A pack with `"type": "skills"` only adds skills in `skills/`: no team folder, no routes, no menu label. It needs
+`schema`, `id`, `name` and `version`. `install.py` checks it and leaves the `agent` of every part as it is. The reel
+edit pack that comes with Reel Studio is one (`packs/reel-edit/`).
+
 ## Install and remove
 
 1. Put the pack folder in `packs/`.

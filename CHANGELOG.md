@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.13.0 (2026-12-02)
+
+- **Six studios in `addons.json`.** Design Studio (Visual), Reel Studio (Video), Photo & Video Studio
+  (Photo & Video, new), Avatar Studio (Avatar, new), Website Studio (Website) and Email Studio (Email, new), all in
+  the Marketing menu. Each has its `app` block: start command, port, demo port and the env that puts it on its own
+  sample data. With Founder AI OS in `--demo`, an installed studio starts on its demo port in demo mode.
+- New menu icons for Photo & Video, Avatar and Email.
+- **Skill packs.** A pack with `"type": "skills"` only adds skills: `install.py` accepts it without a team folder or
+  routes and leaves the agent of every part as it is. The reel edit pack that comes with Reel Studio is listed in
+  Settings > Add-ons under "Agent teams and skill packs" and is detected in `packs/reel-edit/`. It never shows as the
+  "Add a team" card.
+- `tools/test_addons.py` (new, runs in CI): puts every studio from `addons.json` in a temporary copy, as a small
+  stand-in app or a real studio folder (`id=path`), and checks detection, the menu, the port and the start in normal
+  and demo mode, plus a skill pack.
+
 ## 0.12.0 (2026-12-02)
 
 - **Add-ons.** `addons.json` lists the studios (Design Studio, Reel Studio, Website Studio) and the agent teams

@@ -50,12 +50,15 @@ const EXTRA = {
   out: '<path d="M8 16 16 8M9.5 8H16v6.5"/>',
   visual: '<rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9.5" cy="10" r="1.6"/><path d="m20 15.5-4.5-4.5L6 19"/>',
   video: '<rect x="3.5" y="6" width="12.5" height="12" rx="2"/><path d="m16 10.5 4.5-2.5v8L16 13.5"/>',
+  camera: '<path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.2"/>',
+  avatar: '<circle cx="12" cy="9" r="3.5"/><path d="M5.5 19.5a6.5 6.5 0 0 1 13 0"/><path d="M18.5 5.5c.8.8.8 2.2 0 3"/>',
+  mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/>',
 };
 const ic = (name, cls = '') => (EXTRA[name] ? SVG(EXTRA[name], cls) : icon(name, cls));
 const hints = () => !!(S && S.hints);
 const studios = () => (S.addons && S.addons.studios) || [];
 const teams = () => (S.addons && S.addons.teams) || [];
-const teamFor = (moduleId) => teams().find((t) => (t.modules || []).includes(moduleId));
+const teamFor = (moduleId) => teams().find((t) => t.kind !== 'skills' && (t.modules || []).includes(moduleId));
 // a link to byrobxai.com: opens in a new tab, only ?ref=founder-ai-os in the address (no tracking)
 const outLink = (url, text, cls = 'fa-hint') => `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}${ic('out', 'wr-ic-sm')}</a>`;
 const closed = new Set(JSON.parse((() => { try { return localStorage.getItem('faios-closed') || '[]'; } catch { return '[]'; } })()));
@@ -262,7 +265,7 @@ function missingTeamsLine() {
 // ---------- Home > Agents ----------
 VIEWS['home/agents'] = async (main) => {
   const pb = pbCache = await api('/api/playbook');
-  const open = teams().filter((t) => !t.installed);
+  const open = teams().filter((t) => !t.installed && t.kind !== 'skills');
   const add = hints() && open.length
     ? `<a class="wr-card wr-hov wr-ap fa-addcard" href="${esc(open[0].url)}" target="_blank" rel="noopener"><div class="wr-ap-top"><b class="fa-skill">${icon('plus', 'wr-ic-sm')} Add a team</b>${ic('out', 'wr-ic-sm')}</div><p>A team of specialist agents for one part, on top of the operator. It installs as a folder in <code>packs/</code>.</p><div class="wr-ap-foot"><span class="wr-muted fa-small">byrobxai.com/teams</span></div></a>`
     : '';
@@ -342,15 +345,15 @@ const settingsTabs = (active) => `<div class="wr-seg fa-seg fa-tabs" role="tabli
 VIEWS['settings/addons'] = async (main) => {
   const row = (x, kind) => {
     const where = kind === 'studio' ? `apps/${x.id}/` : `packs/${x.id}/`;
-    const how = kind === 'studio' ? `put the folder in ${where}.` : `put the folder in ${where} and run python3 install.py.`;
-    const icn = kind === 'studio' ? (x.menu && x.menu.icon) || 'board' : 'agents';
-    return `<div class="fa-row fa-addon-row">${ic(icn)}<span><b>${esc(x.name)}${kind === 'studio' ? ` <span class="wr-muted fa-small">· ${esc(x.menu.name)}</span>` : ''}</b><small>${esc(x.summary)}</small><small>${x.installed ? `Installed in <code>${esc(where)}</code>.` : `Install: ${esc(how)}`} ${x.installed ? '' : outLink(x.url, 'byrobxai.com', 'fa-hint fa-small')}</small></span><span class="wr-pill ${x.installed ? 'wr-st-done' : 'wr-st-none'}">${x.installed ? 'Installed' : 'Not installed'}</span></div>`;
+    const how = x.install || (kind === 'studio' ? `put the folder in ${where}.` : `put the folder in ${where} and run python3 install.py.`);
+    const icn = kind === 'studio' ? (x.menu && x.menu.icon) || 'board' : x.kind === 'skills' ? 'library' : 'agents';
+    return `<div class="fa-row fa-addon-row">${ic(icn)}<span><b>${esc(x.name)}${kind === 'studio' ? ` <span class="wr-muted fa-small">· ${esc(x.menu.name)}</span>` : x.kind === 'skills' ? ' <span class="wr-muted fa-small">· skill pack</span>' : ''}</b><small>${esc(x.summary)}</small><small>${x.installed ? `Installed in <code>${esc(where)}</code>.` : `Install: ${esc(how)}`} ${x.installed ? '' : outLink(x.url, 'byrobxai.com', 'fa-hint fa-small')}</small></span><span class="wr-pill ${x.installed ? 'wr-st-done' : 'wr-st-none'}">${x.installed ? 'Installed' : 'Not installed'}</span></div>`;
   };
   main.innerHTML = head('operations', 'settings', 'Settings', 'Studios and agent teams you can add. Founder AI OS works fully without them.') +
     settingsTabs('addons') +
     `<div class="wr-card fa-rows fa-gap"><label class="fa-row"><span>${ic('lock')}</span><span><b>Show add-on hints</b><small>Menu items with a small lock, one link per screen where a team or studio fits, and the footer link. Off: only this page lists them.</small></span><input type="checkbox" role="switch" data-hints ${hints() ? 'checked' : ''} ${S.demo ? 'disabled' : ''}></label></div>` +
     sec('Studios', studios().length, '<span class="wr-more">apps/</span>') + `<div class="wr-card fa-rows">${studios().map((x) => row(x, 'studio')).join('')}</div>` +
-    sec('Agent teams', teams().length, '<span class="wr-more">packs/</span>') + `<div class="wr-card fa-rows">${teams().map((x) => row(x, 'team')).join('')}</div>` +
+    sec('Agent teams and skill packs', teams().length, '<span class="wr-more">packs/</span>') + `<div class="wr-card fa-rows">${teams().map((x) => row(x, 'team')).join('')}</div>` +
     `<p class="wr-muted fa-note">The list comes from <code>addons.json</code>. Links only carry <code>?ref=founder-ai-os</code>; nothing about you or your company leaves this computer.${S.demo ? ' Demo: settings are read-only.' : ''}</p>`;
   main.onchange = async (e) => {
     const c = e.target.closest('[data-hints]'); if (!c) return;
