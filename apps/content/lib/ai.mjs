@@ -35,7 +35,9 @@ const SCHEMAS = {
   ideas: obj({ ideas: { type: 'array', items: obj({ subject: s, pillar: s, format: { type: 'string', enum: ['single', 'carousel', 'reel', 'text'] }, question: s, finalImage: s, sourceNeeded: s }) } }),
 };
 
-const RULES = 'Hard rules: write in the first person of the account owner. No em-dashes. Never invent events, numbers, clients, results or quotes. If the brief is empty, work only from what is visible in the image and keep claims out. No hashtag walls. No prices.';
+export const PACK_TEXT = 'This task comes with an agent pack. Add a pack to the packs folder and it works here.';
+
+const RULES = 'Hard rules: write in the first person of the account owner. No em-dashes. Never invent events, numbers, clients, results or quotes. If the brief is empty, work only from what is visible in the image and keep claims out. No hashtag walls. No prices. Write every field, the note included, in the language of the brief and the context files.';
 
 export function createAI({ root, config, settings, playbook }) {
   const abs = (p) => path.resolve(root, p);
@@ -198,6 +200,8 @@ export function createAI({ root, config, settings, playbook }) {
     if (!TASKS[kind]) throw new Error(`Unknown task: ${kind}`);
     const st = status();
     if (st.provider === 'none') { const e = new Error('No AI connected.'); e.code = 'NO_AI'; throw e; }
+    // a task whose skill is not installed does not run on hidden rules: it stays empty until a pack adds the skill
+    if (TASKS[kind].skill && !skill(TASKS[kind].skill)) { const e = new Error(PACK_TEXT); e.code = 'NO_SKILL'; e.skill = TASKS[kind].skill; throw e; }
     const out = clean(st.provider === 'api' ? await viaApi(kind, input, thumbPath) : await viaClaudeCode(kind, input, mediaPath));
     if (TASKS[kind].skill && playbook) playbook.markUsed(TASKS[kind].skill);
     if (kind === 'hooks') { const hooks = (out.hooks || []).slice(0, 8); const pick = Number.isInteger(out.pick) && out.pick >= 0 && out.pick < hooks.length ? out.pick : 0; return { provider: st.provider, hooks: hooks.map((h, i) => ({ type: h.type, text: h.text, pick: i === pick })) }; }

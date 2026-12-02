@@ -212,7 +212,9 @@ async function appView(main, id) {
   const m = S.modules.find((x) => x.id === id);
   const st = m.status || {};
   main.classList.add('fa-full');
-  const frame = (port) => `<div class="fa-appbar"><span>${icon(PART_ICON[id] || 'board', 'wr-ic-sm')} ${esc(m.name)} · localhost:${port}</span><a class="wr-tbtn" href="http://localhost:${port}" target="_blank" rel="noopener">${icon('share', 'wr-ic-sm')}Open in its own tab</a></div><iframe class="fa-frame" src="http://localhost:${port}" title="${esc(m.name)}"></iframe>`;
+  // in demo mode the Content app fills itself with sample items from the demo company's photos (?demo=N tops up to N)
+  const url = (port) => `http://localhost:${port}/${S.demo && st.demo && id === 'content' ? '?demo=36' : ''}`;
+  const frame = (port) => `<div class="fa-appbar"><span>${icon(PART_ICON[id] || 'board', 'wr-ic-sm')} ${esc(m.name)} · localhost:${port}</span><a class="wr-tbtn" href="${url(port)}" target="_blank" rel="noopener">${icon('share', 'wr-ic-sm')}Open in its own tab</a></div><iframe class="fa-frame" src="${url(port)}" title="${esc(m.name)}"></iframe>`;
   if (st.running) { main.innerHTML = frame(st.port); return; }
   main.classList.remove('fa-full');
   main.innerHTML = head('marketing', PART_ICON[id] || 'board', m.name, `${m.name} is its own app in ${m.path}. Start it here, or run npm start in that folder.`) +

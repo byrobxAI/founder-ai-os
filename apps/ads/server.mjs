@@ -55,7 +55,7 @@ function body(req, limit = 30e6) {
   return new Promise((ok, no) => { let n = 0; const c = []; req.on('data', (d) => { n += d.length; if (n > limit) { no(Object.assign(new Error('too large'), { status: 413 })); req.destroy(); } else c.push(d); }); req.on('end', () => ok(Buffer.concat(c))); req.on('error', no); });
 }
 const json = async (req) => JSON.parse((await body(req, 40e6)).toString('utf8') || '{}');
-const fail = (res, e) => send(res, e.status || (e.code === 'NO_AI' ? 409 : 500), { error: e.message, code: e.code || undefined, diskRev: e.diskRev });
+const fail = (res, e) => send(res, e.status || ((e.code === 'NO_AI' || e.code === 'NO_SKILL') ? 409 : 500), { error: e.message, code: e.code || undefined, diskRev: e.diskRev });
 const safeName = (n, fb = 'file') => (String(n || fb).toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^[-.]+/, '').slice(0, 80) || fb);
 const IMG_EXT = /\.(png|jpe?g|webp|svg|gif)$/i, FONT_EXT = /\.(woff2?|ttf|otf)$/i;
 
@@ -201,7 +201,7 @@ const server = http.createServer(async (req, res) => {
           const r = await ai.run('brand', site);
           Object.assign(next, { name: r.name || next.name, summary: r.summary, voice: r.voice, offer: r.offer, audience: r.audience, products: r.products, proof: r.proof, unknown: r.unknown, aiProvider: r.provider });
           writeBrandMd(next);
-        } catch (e) { aiNote = e.code === 'NO_AI' ? 'No AI connected: colours, fonts, logos and images are saved; voice, offer and products stay empty.' : `Claude could not describe the brand: ${e.message}`; }
+        } catch (e) { aiNote = e.code === 'NO_AI' ? 'No AI connected: colours, fonts, logos and images are saved; voice, offer and products stay empty.' : e.code === 'NO_SKILL' ? 'Colours, fonts, logos and images are saved. Describing voice, offer and products comes with an agent pack; until then you can write them yourself.' : `Claude could not describe the brand: ${e.message}`; }
       }
       writeJSON(path.join(INTEL, 'brand.json'), next);
       return send(res, 200, { ...brand(), note: aiNote, log: log.slice(0, 20) });

@@ -16,7 +16,9 @@ const PORT = Number(process.env.PORT || 4790);
 // data: uses demo-data/ by default, and refuses to start if the data folder is data/.
 const DEMO_MODE = process.env.CONTENT_OS_DEMO === '1' || !!process.env.CONTENT_OS_DEMO_DIR;
 const DATA = path.resolve(root, process.env.CONTENT_OS_DATA || (DEMO_MODE ? 'demo-data' : 'data'));
-const DEMO = process.env.CONTENT_OS_DEMO_DIR ? path.resolve(process.env.CONTENT_OS_DEMO_DIR) : null;
+// sample photos: CONTENT_OS_DEMO_DIR, else the demo company's own photos (examples/demo-company/photos/) if there are any
+const DEMO_PHOTOS = path.join(root, 'examples', 'demo-company', 'photos');
+const DEMO = process.env.CONTENT_OS_DEMO_DIR ? path.resolve(process.env.CONTENT_OS_DEMO_DIR) : (DEMO_MODE && fs.existsSync(DEMO_PHOTOS) ? DEMO_PHOTOS : null);
 if (DEMO_MODE && DATA === path.resolve(root, 'data')) { console.error('Demo mode never writes to data/. Choose another CONTENT_OS_DATA or leave it empty (demo-data/).'); process.exit(1); }
 // UI kit: the product package has its own copy in ./kit; the development folder uses the shared ../os-ui-kit
 const KIT = fs.existsSync(path.join(root, 'kit', 'kit.js')) ? path.join(root, 'kit') : path.resolve(root, '../os-ui-kit');
@@ -127,7 +129,7 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/ai/ideas' && m === 'POST') {
       const b = await json(req);
       try { return send(res, 200, await ai.run('ideas', { month: String(b.month || ''), count: Math.max(1, Math.min(31, Number(b.count) || 1)), days: (b.days || []).slice(0, 31), existing: (b.existing || []).slice(0, 80) })); }
-      catch (e) { return send(res, e.code === 'NO_AI' ? 409 : 502, { error: e.message, code: e.code || 'AI_ERROR' }); }
+      catch (e) { return send(res, (e.code === 'NO_AI' || e.code === 'NO_SKILL') ? 409 : 502, { error: e.message, code: e.code || 'AI_ERROR' }); }
     }
     if ((mm = p.match(/^\/api\/ai\/(hooks|caption|cleanup|review|slides)$/)) && m === 'POST') {
       const b = await json(req); const post = state().posts.find((x) => x.id === b.postId);
@@ -136,7 +138,7 @@ const server = http.createServer(async (req, res) => {
       try {
         const out = await ai.run(mm[1], post, { thumbPath: path.join(DATA, 'thumbs', `${post.id}.jpg`), mediaPath: post.file ? path.join(DATA, 'media', post.file) : null });
         return send(res, 200, out);
-      } catch (e) { return send(res, e.code === 'NO_AI' ? 409 : 502, { error: e.message, code: e.code || 'AI_ERROR' }); }
+      } catch (e) { return send(res, (e.code === 'NO_AI' || e.code === 'NO_SKILL') ? 409 : 502, { error: e.message, code: e.code || 'AI_ERROR' }); }
     }
     if (p === '/api/playbook' && m === 'GET') return send(res, 200, playbook.list());
     if ((mm = p.match(/^\/api\/playbook\/(file|example|skill|guide)\/([a-z0-9-]+)$/))) {
@@ -150,7 +152,7 @@ const server = http.createServer(async (req, res) => {
       const b = await json(req); const it = playbook.item(String(b.id || ''));
       if (!it) return send(res, 404, { error: 'not found' });
       try { return send(res, 200, await ai.run('context', { title: it.title, file: it.file, summary: it.summary, sections: it.sections || [], answers: (b.answers || []).slice(0, 8).map((a) => ({ q: String(a.q || '').slice(0, 300), a: String(a.a || '').slice(0, 4000) })) })); }
-      catch (e) { return send(res, e.code === 'NO_AI' ? 409 : 502, { error: e.message, code: e.code || 'AI_ERROR' }); }
+      catch (e) { return send(res, (e.code === 'NO_AI' || e.code === 'NO_SKILL') ? 409 : 502, { error: e.message, code: e.code || 'AI_ERROR' }); }
     }
     if ((mm = p.match(/^\/api\/brief\/([a-z0-9-]+)$/)) && m === 'POST') {
       const post = state().posts.find((x) => x.id === mm[1]);

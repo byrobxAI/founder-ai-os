@@ -28,7 +28,7 @@ Node 20 or newer.
 ## Helping the user
 
 - **Setup problems:** follow the Troubleshooting table in `SETUP.md`.
-- **Skills:** the base skills in `skills/` (`static-html-overlay`, `make-ad-basic`); tasks without a skill run on built-in rules. Ads OS reads them on every request; edits apply right away.
+- **Skills:** the base skills in `skills/` (`static-html-overlay`, `make-ad-basic`); a task without its skill stays off and says so, until a pack adds the skill. Ads OS reads them on every request; edits apply right away.
 - **Settings:** in the app under Settings, saved in `data/config.local.json`. Defaults in
   `config/ads-os.config.json`. Keys in `data/settings.local.json`.
 

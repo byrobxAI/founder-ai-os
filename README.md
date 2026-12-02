@@ -6,7 +6,9 @@ Founder AI OS is an operating system for running your company with Claude Code. 
 remembers what is true, a Chief of Staff that plans and routes work, a daily Mission Control, one approval queue,
 and local apps for content and ads. Everything runs on your own computer, in plain files you can read.
 
-<!-- SCREENSHOT: the app (Today) in light and dark -->
+![Founder AI OS: Today, Approve, Brain, the Content app and dark mode, with the made-up demo company Fernhill Roasters](docs/images/founder-ai-os-tour.gif)
+
+*Demo company Fernhill Roasters is made up (`npm run demo`). Sample photos: public domain, see `NOTICE.md`.*
 
 ## What you get
 
@@ -69,8 +71,10 @@ server: everything is a file in this folder.
 The operator is one generalist that is always installed. It does the simple version of a task well: captures a note
 for the brain, drafts a proposal, writes hooks and a caption with the Content app's base skills, makes one ad
 concept, turns a request into tasks, or prepares a draft invoice as a file. It never sends, publishes or pays.
-App tasks that a pack would do with a specialist skill (ideas for open days, slide text, clean up, review, an ad
-matrix) still run, on a short set of built-in rules.
+App tasks that need a specialist skill from a pack (ideas for open days, slide text, clean up, review, an ad
+matrix, image prompts) stay off until a pack adds that skill. The button says so in one line; you can always do the
+task by hand. The apps look for skills in `packs/<pack>/skills/` (in the app folder, then in the root `packs/`)
+before their own base skills.
 
 ## Folder map
 

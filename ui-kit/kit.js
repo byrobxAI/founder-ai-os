@@ -51,7 +51,7 @@ export function themeToggle(node, { labels = {}, showText = false } = {}) {
 }
 export const cssToken = (name, fallback = '') => (getComputedStyle(document.documentElement).getPropertyValue(`--osk-${name}`).trim() || fallback);
 
-export function appShell({ name, by = 'byrobxai', nav = [], start } = {}) {
+export function appShell({ name, by = 'by byrobxAI', nav = [], start } = {}) {
   const links = nav.map((n) => el('a', { href: `#${n.id}`, 'data-nav': n.id, html: `${n.icon || ''}<span>${n.label}</span><span class="osk-nav__n"></span>` }));
   const foot = el('div', { class: 'osk-side__foot' });
   const main = el('main', { class: 'osk-main', id: 'main' });

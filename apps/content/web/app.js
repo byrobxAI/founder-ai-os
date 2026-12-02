@@ -26,6 +26,11 @@ const today = new Date(); today.setHours(0, 0, 0, 0);
 const todayIso = iso(today);
 const brand = () => ({ name: '', ...(config.brand || {}) });
 const hasAI = () => ai.provider !== 'none';
+// tasks whose skill comes with an agent pack: without the skill the button stays off and says so (no hidden rules)
+const TASK_SKILL = { hooks: 'hook-writer', caption: 'caption-writer', cleanup: 'cleanup', review: 'post-reviewer', slides: 'carousel-writer', ideas: 'month-ideas' };
+const hasSkill = (kind) => !ai.skills || ai.skills[TASK_SKILL[kind]] !== false;
+const packText = 'This task comes with an agent pack. Add a pack to the packs folder and it works here.';
+const canRun = (kind) => hasAI() && hasSkill(kind);
 
 // default: this month, or the next one if less than a week is left
 let view = (() => {
@@ -195,7 +200,7 @@ function renderHeads() {
     ? `${mp.length} post${mp.length === 1 ? '' : 's'} planned for ${M}, ${open} open posting day${open === 1 ? '' : 's'}.${w ? ` ${w} waiting for you in Approve.` : ''}`
     : 'Drop a month of photos and videos, or ask Claude for ideas for the open days. Every item finds a day.');
   calTitle.innerHTML = `${M} <span class="osk-muted">${view.y}</span>`;
-  ideasBtn.disabled = !hasAI() || !open; ideasBtn.title = !hasAI() ? 'Connect Claude in Settings first' : !open ? 'No open posting days left this month' : `One idea per open posting day (${open})`;
+  ideasBtn.disabled = !canRun('ideas') || !open; ideasBtn.title = !hasAI() ? 'Connect Claude in Settings first' : !hasSkill('ideas') ? packText : !open ? 'No open posting days left this month' : `One idea per open posting day (${open})`;
   mixHead.set(`The ${M} mix.`, '');
   const st = writeStages();
   writeHead.set('Hooks first, then the caption.', `${M}: ${st.hooks.length} need hooks, ${st.pick.length} need a hook picked, ${st.caption.length} need a caption, ${st.slides.length} carousels need slide text, ${st.done.length} written.`);
@@ -435,7 +440,7 @@ document.getElementById('picker').addEventListener('change', (e) => { expected +
 
 // ---------------- month ideas (month-ideas skill) ----------------
 async function monthIdeas() {
-  const days = openDays(); if (!days.length || !hasAI()) return;
+  const days = openDays(); if (!days.length || !canRun('ideas')) return;
   await busy(ideasBtn, 'Claude is thinking...', async () => {
     status.replaceChildren(el('span', { class: 'dot' }), `Asking Claude for ${days.length} ideas for ${MONTHS[view.m]}`);
     try {
@@ -483,13 +488,13 @@ function renderWrite() {
   const sec = (title, note, list, row) => el('section', { class: 'sec' }, sectionHead(`${title} · ${list.length}`, note), list.length ? el('div', { class: 'rows' }, list.map(row)) : el('p', { class: 'empty' }, 'Nothing here.'));
   const open = (p, label = 'Open') => el('button', { class: 'osk-btn osk-btn--klein', type: 'button', onclick: () => openDrawer(p.id) }, label);
   const BUSY = { hooks: 'Writing hooks...', caption: 'Writing caption...', slides: 'Writing slide text...' };
-  const one = (kind, p, label) => { const b = el('button', { class: 'osk-btn osk-btn--klein osk-btn--pen', type: 'button', disabled: !hasAI() || (kind !== 'hooks' && !p.hook) }, label); b.onclick = () => busy(b, BUSY[kind], () => runOne(kind, p).catch((e) => { batchMsg.textContent = e.message; })); return b; };
+  const one = (kind, p, label) => { const b = el('button', { class: 'osk-btn osk-btn--klein osk-btn--pen', type: 'button', disabled: !canRun(kind) || (kind !== 'hooks' && !p.hook), title: hasAI() && !hasSkill(kind) ? packText : '' }, label); b.onclick = () => busy(b, BUSY[kind], () => runOne(kind, p).catch((e) => { batchMsg.textContent = e.message; })); return b; };
   writeBody.replaceChildren(
     !hasAI() ? el('div', { class: 'empty' }, noAIText) : '',
     sec('1 · Needs hooks', 'Add a one-line brief per post, then let Claude write five hooks.', st.hooks, (p) => el('div', { class: 'row' }, rowThumb(p), el('div', { class: 'row__main' }, el('b', {}, titleOf(p)), rowMeta(p), p.brief ? '' : el('span', { class: 'row__warn' }, isMedia(p) ? 'No brief yet: Claude will only use the image.' : 'No brief yet: add one line first.')), el('div', { class: 'row__acts' }, one('hooks', p, 'Write hooks'), open(p)))),
     sec('2 · Pick a hook', 'Pick one per post. ★ is the one Claude would choose. The caption comes after.', st.pick, (p) => el('div', { class: 'row row--tall' }, rowThumb(p), el('div', { class: 'row__main' }, el('b', {}, p.name || p.brief || 'Post'), rowMeta(p), hookPicker(p, (t) => pickHook(p, t))), el('div', { class: 'row__acts' }, open(p)))),
     sec('3 · Needs a caption', 'The chosen hook stays the first line.', st.caption, (p) => el('div', { class: 'row' }, rowThumb(p), el('div', { class: 'row__main' }, el('b', { class: 'a1-accent row__hook' }, p.hook), rowMeta(p)), el('div', { class: 'row__acts' }, one('caption', p, 'Write caption'), open(p)))),
-    sec('4 · Slide text for carousels', 'Claude writes the text per slide. You design the slides in your own tool.', st.slides, (p) => el('div', { class: 'row' }, rowThumb(p), el('div', { class: 'row__main' }, el('b', { class: 'a1-accent row__hook' }, p.hook), rowMeta(p)), el('div', { class: 'row__acts' }, one('slides', p, 'Write slide text'), open(p)))),
+    sec('4 · Slide text for carousels', hasSkill('slides') ? 'Claude writes the text per slide. You design the slides in your own tool.' : `${packText} Until then, type the slides yourself in the post.`, st.slides, (p) => el('div', { class: 'row' }, rowThumb(p), el('div', { class: 'row__main' }, el('b', { class: 'a1-accent row__hook' }, p.hook), rowMeta(p)), el('div', { class: 'row__acts' }, one('slides', p, 'Write slide text'), open(p)))),
     sec('5 · Written', 'Check it, clean it up, then mark it ready for approval in the post.', st.done, (p) => el('div', { class: 'row' }, rowThumb(p), el('div', { class: 'row__main' }, el('b', { class: 'a1-accent row__hook' }, p.hook), rowMeta(p)), el('div', { class: 'row__acts' }, p.status === 'ready' ? el('span', { class: 'osk-pill osk-pill--pen' }, 'Ready') : '', open(p)))));
 }
 async function runOne(kind, p) {
@@ -509,7 +514,7 @@ async function runBatch(kind) {
   for (const p of list) {
     if (batchStop.dataset.stop) break;
     batchMsg.textContent = `${kind === 'hooks' ? 'Writing hooks' : 'Writing captions'}: ${++n} of ${list.length} · ${titleOf(p)}`;
-    try { await runOne(kind, p); } catch (e) { failed++; batchMsg.textContent = e.message; if (e.code === 'NO_AI') break; }
+    try { await runOne(kind, p); } catch (e) { failed++; batchMsg.textContent = e.message; if (e.code === 'NO_AI' || e.code === 'NO_SKILL') break; }
   }
   batchRunning = false; batchStop.hidden = true;
   batchMsg.textContent = `${batchStop.dataset.stop ? 'Stopped' : 'Done'}: ${n - failed} of ${list.length}${failed ? `, ${failed} failed` : ''}.`;
@@ -657,7 +662,7 @@ function openDrawer(id) {
   const cap = el('textarea', { rows: 9, placeholder: !p.hook ? 'Pick a hook first. The caption is written below it.' : hasAI() ? 'Let Claude write the caption, or write it yourself.' : 'Write the caption yourself, or connect Claude in Settings.', oninput: (e) => { p.caption = e.target.value; }, onchange: () => save() }, p.caption || '');
   const genCap = el('button', { class: 'osk-btn osk-btn--pen osk-btn--klein', type: 'button', disabled: !hasAI() || !p.hook, title: p.hook ? '' : 'Pick a hook first' }, 'Write caption');
   genCap.onclick = () => busy(genCap, 'Writing caption...', async () => { capErr.textContent = ''; try { await runOne('caption', p); cap.value = p.caption; capNote.textContent = p.note || ''; } catch (e) { capErr.textContent = e.message; } });
-  const cleanBtn = el('button', { class: 'osk-btn osk-btn--klein', type: 'button', disabled: !hasAI() || !(p.caption || '').trim(), title: 'Removes phrases that sound like AI. Keeps every claim.' }, 'Clean up');
+  const cleanBtn = el('button', { class: 'osk-btn osk-btn--klein', type: 'button', disabled: !canRun('cleanup') || !(p.caption || '').trim(), title: hasSkill('cleanup') ? 'Removes phrases that sound like AI. Keeps every claim.' : packText }, 'Clean up');
   cleanBtn.onclick = () => busy(cleanBtn, 'Cleaning up...', async () => {
     capErr.textContent = '';
     try { p.caption = cap.value; await save(); const r = await api('/api/ai/cleanup', { method: 'POST', body: JSON.stringify({ postId: p.id }) }); if (r.text) { p.caption = r.text; cap.value = r.text; } capNote.textContent = (r.changes || []).length ? `Cleaned up: ${r.changes.join(', ')}.${r.note ? ` ${r.note}` : ''}` : `Nothing to clean up.${r.note ? ` ${r.note}` : ''}`; await save(); }
@@ -667,8 +672,8 @@ function openDrawer(id) {
   const revBox = el('div'), revErr = el('p', { class: 'err' });
   const renderReview = () => revBox.replaceChildren(p.review ? el('div', { class: 'stack-s' }, el('div', {}, verdictPill(p), el('span', { class: 'osk-muted' }, ` checked ${new Date(p.review.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`)),
     el('ul', { class: 'review' }, p.review.items.map((x) => el('li', { class: x.result === 'FIX' ? 'is-fix' : '' }, el('b', {}, `${x.result} · ${x.check}`), x.quote ? ` "${x.quote}"` : '', x.proposal ? el('span', {}, ` · ${x.proposal}`) : ''))),
-    (p.review.notChecked || []).length ? el('p', { class: 'hint' }, `Not checked: ${p.review.notChecked.join('; ')}`) : '') : el('p', { class: 'hint' }, 'Checks hook, caption and slides against the rules before you approve. It never rewrites.'));
-  const revBtn = el('button', { class: 'osk-btn osk-btn--klein', type: 'button', disabled: !hasAI() || !(p.caption || '').trim() }, 'Check post');
+    (p.review.notChecked || []).length ? el('p', { class: 'hint' }, `Not checked: ${p.review.notChecked.join('; ')}`) : '') : el('p', { class: 'hint' }, hasSkill('review') ? 'Checks hook, caption and slides against the rules before you approve. It never rewrites.' : packText));
+  const revBtn = el('button', { class: 'osk-btn osk-btn--klein', type: 'button', disabled: !canRun('review') || !(p.caption || '').trim(), title: hasSkill('review') ? '' : packText }, 'Check post');
   revBtn.onclick = () => busy(revBtn, 'Checking...', async () => { revErr.textContent = ''; try { p.caption = cap.value; await save(); const r = await api('/api/ai/review', { method: 'POST', body: JSON.stringify({ postId: p.id }) }); p.review = { verdict: r.verdict, items: r.items || [], notChecked: r.notChecked || [], at: new Date().toISOString() }; await save(); renderReview(); renderAll(); } catch (e) { revErr.textContent = e.message; } });
   renderReview();
 
@@ -680,10 +685,10 @@ function openDrawer(id) {
     const sync = () => { copyBtn.disabled = briefBtn.disabled = !slideList(p).length; };
     copyBtn.onclick = () => copySlides(p, copyBtn);
     briefBtn.onclick = () => busy(briefBtn, 'Saving...', () => exportBrief(p, sOut).catch((e) => { sErr.textContent = e.message; }));
-    const genSlides = el('button', { class: 'osk-btn osk-btn--pen osk-btn--klein', type: 'button', disabled: !hasAI() || !p.hook, title: p.hook ? '' : 'Pick a hook first' }, slideList(p).length ? 'Write new slide text' : 'Write slide text');
+    const genSlides = el('button', { class: 'osk-btn osk-btn--pen osk-btn--klein', type: 'button', disabled: !canRun('slides') || !p.hook, title: !hasSkill('slides') ? packText : p.hook ? '' : 'Pick a hook first' }, slideList(p).length ? 'Write new slide text' : 'Write slide text');
     genSlides.onclick = () => busy(genSlides, 'Writing slide text...', async () => { sErr.textContent = ''; try { p.caption = cap.value; await runOne('slides', p); openDrawer(p.id); } catch (e) { sErr.textContent = e.message; } });
     slidesSection = el('div', { class: 'block' }, el('div', { class: 'block__h' }, el('h3', {}, '3 · Slide text'), genSlides),
-      (p.slides || []).length ? '' : el('div', { class: 'empty' }, hasAI() ? 'No slide text yet. Pick a hook, then press "Write slide text". Or add slides yourself.' : `${noAIText} You can type the slides yourself.`),
+      (p.slides || []).length ? '' : el('div', { class: 'empty' }, !hasAI() ? `${noAIText} You can type the slides yourself.` : !hasSkill('slides') ? `${packText} You can type the slides yourself.` : 'No slide text yet. Pick a hook, then press "Write slide text". Or add slides yourself.'),
       slideEditor(p, sync), sNote, sErr,
       el('div', { class: 'row-inline' }, copyBtn, briefBtn), sOut,
       el('p', { class: 'hint' }, 'Text only. Design the slides in your own tool, then attach the finished file above.'));
@@ -979,9 +984,13 @@ if (qs.has('demo')) {
   if (!DEMO) status.textContent = 'Demo mode is off. Start it with npm run demo (port 4791, separate demo data).';
   else {
     const n = Math.min(800, Math.max(20, Number(qs.get('demo')) || 400));
-    status.replaceChildren(el('span', { class: 'dot' }), `Preparing ${n} sample items`);
-    const files = await demoFiles(n);
-    expected += files.length; ingest(files);
+    // ?demo=N tops the demo data up to N items, so opening the page again does not keep adding more
+    const add = n - S.posts.length;
+    if (add > 0) {
+      status.replaceChildren(el('span', { class: 'dot' }), `Preparing ${add} sample items`);
+      const files = await demoFiles(add);
+      expected += files.length; ingest(files);
+    }
   }
 }
 window.__cosReady = true;

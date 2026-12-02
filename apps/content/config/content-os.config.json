@@ -40,7 +40,10 @@
   },
   "onboarded": false,
   "skillsPath": "skills",
-  "packsPath": "packs",
+  "packsPath": [
+    "packs",
+    "../../packs"
+  ],
   "contextPath": "context",
   "docsPath": "docs",
   "model": "claude-opus-5-5"

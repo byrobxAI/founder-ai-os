@@ -48,10 +48,12 @@ const toastBox = el('div', { class: 'toasts', 'aria-live': 'polite' });
 export function toast(msg, kind = 'info', ms = 4200) { const t = el('div', { class: `toast toast--${kind}` }, msg); toastBox.append(t); setTimeout(() => t.remove(), ms); }
 
 // ---------- brand helpers ----------
+// brand colours: a list of hex strings; also accepts { hex } objects or { brand: [...] }, so a hand-written brand.json never breaks the board
+const hexList = (v) => (Array.isArray(v) ? v : Array.isArray(v?.brand) ? v.brand : []).map((c) => (typeof c === 'string' ? c : c?.hex)).filter((c) => /^#[0-9a-f]{6}$/i.test(c || ''));
 export function brandKit() {
   const b = S.brand.brand || {};
   const logo = S.brand.logos[0] ? `brand:${S.brand.logos[0]}` : null;
-  return { colours: (b.colours || []).filter((c) => /^#[0-9a-f]{6}$/i.test(c)), font: b.adFont || S.fonts[0] || null, logo, fonts: [...S.fonts, ...BUILTIN_FONTS] };
+  return { colours: hexList(b.colours), font: b.adFont || S.fonts[0] || null, logo, fonts: [...S.fonts, ...BUILTIN_FONTS] };
 }
 async function loadBrand() { S.brand = await api('/api/brand'); S.fonts = await registerBrandFonts(S.brand.fonts); }
 await loadBrand();
@@ -100,7 +102,7 @@ function osHead(id, name, accent, brief) {
 }
 const btn = (label, onclick, cls = '') => el('button', { class: `osk-btn ${cls}`.trim(), type: 'button', onclick }, label);
 const busy = async (b, label, fn) => { const old = b.textContent; b.disabled = true; b.textContent = label; try { return await fn(); } finally { b.disabled = false; b.textContent = old; } };
-const aiError = (e) => (e.code === 'NO_AI' ? 'No AI connected. Connect Claude Code or add an API key in Settings.' : e.message);
+const aiError = (e) => (e.code === 'NO_AI' ? 'No AI connected. Connect Claude Code or add an API key in Settings.' : e.code === 'NO_SKILL' ? 'This task comes with an agent pack. Add a pack to the packs folder and it works here. You can always write it yourself.' : e.message);
 const copy = async (text, what = 'Copied') => { try { await navigator.clipboard.writeText(text); toast(what, 'ok'); } catch { toast('Copy did not work in this browser. Select the text and copy it yourself.', 'warn'); } };
 
 // ---------- data ----------
@@ -598,7 +600,7 @@ function renderBrand() {
   urlIn.value = b.url || urlIn.value;
   const nameIn = el('input', { type: 'text', value: b.name || '' }), sumIn = el('textarea', { rows: 3 }); sumIn.value = b.summary || '';
   const fontSel = el('select', {}, ...brandKit().fonts.map((f) => el('option', { value: f }, f))); fontSel.value = b.adFont || brandKit().font || 'Hanken Grotesk';
-  const colours = [...(b.colours || [])];
+  const colours = hexList(b.colours);
   const swatches = el('div', { class: 'swatches' });
   const paintSw = () => swatches.replaceChildren(...colours.map((c, i) => {
     const inp = el('input', { type: 'color', value: /^#[0-9a-f]{6}$/i.test(c) ? c : '#000000', 'aria-label': `Colour ${i + 1}` });

@@ -43,11 +43,15 @@ export function createPlaybook({ root, config, contextDir, examplesDir, usageFil
     return { status: days > (spec().staleAfterDays || 90) ? 'outdated' : 'current', updated, exists: true };
   }
 
-  // skill folders: packs/<id>/skills/<name>/SKILL.md first, then the basic skills folder
+  // skill folders: packs/<id>/skills/<name>/SKILL.md first, then the basic skills folder.
+  // packsPath is one folder or a list, searched in order (inside Founder AI OS: the app's own packs/, then the root packs/).
   function skillDirs() {
     const out = [];
-    const packs = abs(config().packsPath || 'packs');
-    try { for (const p of fs.readdirSync(packs, { withFileTypes: true })) if (p.isDirectory()) out.push({ dir: path.join(packs, p.name, 'skills'), label: p.name }); } catch {}
+    const list = [].concat(config().packsPath || 'packs');
+    for (const pp of list) {
+      const packs = abs(pp);
+      try { for (const p of fs.readdirSync(packs, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) if (p.isDirectory()) out.push({ dir: path.join(packs, p.name, 'skills'), label: p.name }); } catch {}
+    }
     out.push({ dir: abs(config().skillsPath || 'skills'), label: 'basic' });
     return out;
   }

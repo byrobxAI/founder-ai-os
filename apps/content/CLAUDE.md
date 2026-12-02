@@ -23,7 +23,7 @@ Node 20 or newer.
 - **Account, pillars, channels, posting days:** in the app under Settings (or the setup), saved in
   `data/config.local.json`. Defaults in `config/content-os.config.json`.
 - **Writing rules:** the base skills in `skills/`: `hook-writer` and `caption-writer`. Skills of an agent pack in `packs/` come
-  first. Tasks without a skill run on built-in rules. Content OS reads them on every request; edits apply right away.
+  first. A task without its skill stays off and says so, until a pack adds the skill. Content OS reads them on every request; edits apply right away.
   You can also use them directly: read the `SKILL.md` and follow it for the user's post.
 - **Carousel briefs:** exported slide text is in `data/briefs/` (`.md` to read, `.json` for a design tool).
 

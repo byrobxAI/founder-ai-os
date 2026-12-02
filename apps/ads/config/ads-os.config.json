@@ -62,5 +62,9 @@
   "qc": {
     "minContrast": 3,
     "minFontPx": 34
-  }
+  },
+  "packsPath": [
+    "packs",
+    "../../packs"
+  ]
 }

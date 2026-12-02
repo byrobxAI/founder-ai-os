@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.3.0 (2026-12-01)
+## 1.3.0 (2026-12-02)
 
 Playbook. Tested on macOS. Windows: not yet tested.
 
@@ -22,6 +22,9 @@ Playbook. Tested on macOS. Windows: not yet tested.
 - New look, light and dark: white cards on warm paper, a large icon and a serif title on every screen, a short lead
   line under the title, soft status pills, new line icons in the sidebar, and small drawings when a list is empty.
   Contrast checked in both themes (text at least 4.5 to 1).
+- Agent packs: skills are looked up in `packs/<name>/skills/` first (one folder or a list of folders, set as
+  `packsPath`), then in `skills/`. A task whose skill is not installed no longer runs on hidden rules: its button stays
+  off and says in one line that the task comes with an agent pack. You can always do the task by hand.
 
 ## 1.2.0 (2026-12-01)
 

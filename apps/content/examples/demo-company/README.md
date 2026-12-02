@@ -8,4 +8,5 @@ Demo mode (`CONTENT_OS_DEMO=1 npm start`) uses a copy of these files. You can al
 Playbook with **Example**.
 
 `cta.md` is left out on purpose, and `dos-and-donts.md` has an old date, so the demo shows a missing card and an
-outdated card next to the current ones. No logo and no brand fonts are included.
+outdated card next to the current ones. No logo and no brand fonts are included. The sample photos in `photos/` are public domain (CC0), with the
+source of each photo in `NOTICE.md` in the root folder. Demo mode turns them into sample items, each labelled SAMPLE.

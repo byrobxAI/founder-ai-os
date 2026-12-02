@@ -15,6 +15,9 @@
   `caption-writer`. Made-up demo company.
 - Ads module (local app): board and editor for static ads, every text a layer. Base skills `make-ad-basic` and
   `static-html-overlay`.
+- Agent packs: the Content and Ads apps look for skills in their own `packs/`, then in the root `packs/`, then in
+  their base skills. A task whose skill comes with a pack stays off until a pack is installed, with one line that
+  says why.
 - Shared UI kit with light and dark theme.
 - `install.py`: checks your machine, fills in your company name, installs the apps.
 - Tested on macOS. Windows not tested yet.

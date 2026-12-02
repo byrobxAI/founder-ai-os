@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.0 (2026-12-01)
+## 1.2.0 (2026-12-02)
 
 Workspace look, same as Content OS.
 
@@ -8,6 +8,10 @@ Workspace look, same as Content OS.
 - Each screen opens with a large line icon, a serif italic title, a lead line and the date.
 - New line icons in the sidebar and headers. Status pills are soft fills without an outline.
 - Light stays the default, dark is the switch. Exports do not change.
+- Agent packs: skills are looked up in `packs/<name>/skills/` first (`packsPath`, one folder or a list), then in
+  `skills/`. A task whose skill is not installed does not run on hidden rules: it says in one line that it comes with
+  an agent pack.
+- A `brand.json` written by hand with colours as objects (`{ "hex": ... }`) no longer leaves the board empty.
 
 ## 1.1.0 (2026-12-01)
 

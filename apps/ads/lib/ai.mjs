@@ -3,7 +3,7 @@
 //   2. "api": the Claude API with the user's own key (ANTHROPIC_API_KEY or the key in Settings), via @anthropic-ai/sdk.
 // Neither available: provider "none". The app then shows an empty state, never made-up text.
 //
-// Every task reads its rules from a skill in config.skillsPath (skills/<name>/SKILL.md), again on every request,
+// Every task reads its rules from a skill (packs/<id>/skills/<name>/SKILL.md first, then config.skillsPath), again on every request,
 // so an edited skill applies on the next request. The same skills work on their own in Claude Code.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -34,12 +34,22 @@ const SCHEMAS = {
   qc: obj({ verdict: { type: 'string', enum: ['PASS', 'FIX'] }, items: arr(obj({ check: s, result: { type: 'string', enum: ['PASS', 'FIX'] }, note: s })) }),
 };
 
+export const PACK_TEXT = 'This task comes with an agent pack. Add a pack to the packs folder and it works here.';
+
 const RULES = 'Hard rules: no em-dashes. Never invent numbers, reviews, awards, clients, results, prices, discounts or quotes: use only what the brand files or the brief give you, and say "unknown" otherwise. No text is ever part of a generated photo: words on an ad are separate layers.';
 
 export function createAI({ root, config, settings, intelligence }) {
   const abs = (p) => path.resolve(root, p);
   const readIf = (p) => { try { return fs.readFileSync(p, 'utf8'); } catch { return null; } };
-  const skill = (name) => readIf(path.join(abs(config().skillsPath || 'skills'), name, 'SKILL.md'));
+  // skill lookup: packs/<id>/skills/<name>/SKILL.md first (packsPath is one folder or a list, searched in order;
+  // inside Founder AI OS the app's own packs/, then the root packs/), then the base skills in config.skillsPath
+  const packDirs = () => [].concat(config().packsPath || 'packs').flatMap((pp) => {
+    try { return fs.readdirSync(abs(pp), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort().map((n) => path.join(abs(pp), n, 'skills')); } catch { return []; }
+  });
+  const skill = (name) => {
+    for (const d of packDirs()) { const t = readIf(path.join(d, name, 'SKILL.md')); if (t) return t; }
+    return readIf(path.join(abs(config().skillsPath || 'skills'), name, 'SKILL.md'));
+  };
 
   function brandFiles() {
     const out = [];
@@ -156,6 +166,8 @@ export function createAI({ root, config, settings, intelligence }) {
     if (!TASKS[kind]) throw new Error(`Unknown task: ${kind}`);
     const st = status();
     if (st.provider === 'none') { const e = new Error('No AI connected.'); e.code = 'NO_AI'; throw e; }
+    // a task whose skill is not installed does not run on hidden rules: it stays empty until a pack adds the skill
+    if (!skill(TASKS[kind].skill)) { const e = new Error(PACK_TEXT); e.code = 'NO_SKILL'; e.skill = TASKS[kind].skill; throw e; }
     const out = clean(st.provider === 'api' ? await viaApi(kind, input, imagePath) : await viaClaudeCode(kind, input, imagePath));
     return { provider: st.provider, ...out };
   }
