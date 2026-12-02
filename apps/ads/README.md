@@ -1,6 +1,6 @@
 # Ads OS
 
-by byrobxAI · version 1.2.1
+by byrobxAI · version 1.2.2
 
 Ads OS is one board for every static ad you make. Each ad is a row: the brief on the left (who it is for, the angle,
 the hypothesis, the hook), then the 4:5 and 9:16 versions next to it. Every ad is a photo without text, with the

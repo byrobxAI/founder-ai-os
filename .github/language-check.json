@@ -1,0 +1,4 @@
+{
+  "_note": "Settings of scripts/check-language.mjs. Every path in 'allow' is Dutch by design; everything else must be English.",
+  "allow": []
+}

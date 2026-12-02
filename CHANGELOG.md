@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.1 (2026-12-02)
+
+- English only: language check in CI (`scripts/check-language.mjs`), last Dutch comment in the UI kit translated.
+- Content app 1.3.2 and Ads app 1.2.2.
+
 ## 0.11.0 (2026-12-02)
 
 - **Agent packs with `pack.json`.** A pack in `packs/<id>/` now describes itself: id, name, version, the modules

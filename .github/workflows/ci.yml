@@ -50,6 +50,8 @@ jobs:
           python3 tools/test_packs.py
       - name: Repository check (brand-free, no secrets, no prices)
         run: node scripts/check-repo.mjs
+      - name: Language check (English only)
+        run: node scripts/check-language.mjs
       - name: Secret scan
         uses: gitleaks/gitleaks-action@v2
         env:

@@ -1,6 +1,6 @@
 # Content OS
 
-by byrobxAI · version 1.3.1
+by byrobxAI · version 1.3.2
 
 Content OS plans one month of social content on your own computer. You drag in a month of photos and videos,
 they gather in a floating orb, and each one flies to a day in your calendar. Open days get ideas from Claude.

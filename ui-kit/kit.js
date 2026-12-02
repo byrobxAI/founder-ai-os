@@ -25,7 +25,7 @@ export function resolvedTheme() { const t = getTheme(); return t === 'system' ? 
 export function setTheme(t, { persist = true } = {}) {
   if (!THEMES.includes(t)) t = 'dark';
   document.documentElement.setAttribute('data-theme', t);
-  if (persist) { try { localStorage.setItem(THEME_KEY, t); } catch { /* geen opslag: alleen deze sessie */ } }
+  if (persist) { try { localStorage.setItem(THEME_KEY, t); } catch { /* no storage: this session only */ } }
   dispatchEvent(new CustomEvent('osk-theme', { detail: { theme: t, resolved: resolvedTheme() } }));
   return t;
 }

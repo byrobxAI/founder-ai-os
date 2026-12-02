@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.2 (2026-12-02)
+
+- Language check in CI: the repository is English only.
+- One version heading per release in this changelog.
+
 ## 1.2.1 (2026-12-02)
 
 - Agent packs: a folder in `packs/` only counts for this app when its `pack.json` names the app under
