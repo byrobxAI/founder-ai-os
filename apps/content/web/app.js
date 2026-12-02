@@ -29,7 +29,9 @@ const hasAI = () => ai.provider !== 'none';
 // tasks whose skill comes with an agent pack: without the skill the button stays off and says so (no hidden rules)
 const TASK_SKILL = { hooks: 'hook-writer', caption: 'caption-writer', cleanup: 'cleanup', review: 'post-reviewer', slides: 'carousel-writer', ideas: 'month-ideas' };
 const hasSkill = (kind) => !ai.skills || ai.skills[TASK_SKILL[kind]] !== false;
-const packText = 'This task comes with an agent pack. Add a pack to the packs folder and it works here.';
+const packText = 'Needs the Content team, an agent pack. Add it to the packs folder and it works here.';
+// Founder AI OS opens this app with ?hints=1 while add-on hints are on: then one link to the team, next to the task
+const teamLink = () => (qs.get('hints') === '1' ? [' ', el('a', { href: 'https://byrobxai.com/teams?ref=founder-ai-os', target: '_blank', rel: 'noopener', class: 'team-link' }, 'See the Content team')] : []);
 const canRun = (kind) => hasAI() && hasSkill(kind);
 
 // default: this month, or the next one if less than a week is left
@@ -688,7 +690,7 @@ function openDrawer(id) {
     const genSlides = el('button', { class: 'osk-btn osk-btn--pen osk-btn--klein', type: 'button', disabled: !canRun('slides') || !p.hook, title: !hasSkill('slides') ? packText : p.hook ? '' : 'Pick a hook first' }, slideList(p).length ? 'Write new slide text' : 'Write slide text');
     genSlides.onclick = () => busy(genSlides, 'Writing slide text...', async () => { sErr.textContent = ''; try { p.caption = cap.value; await runOne('slides', p); openDrawer(p.id); } catch (e) { sErr.textContent = e.message; } });
     slidesSection = el('div', { class: 'block' }, el('div', { class: 'block__h' }, el('h3', {}, '3 · Slide text'), genSlides),
-      (p.slides || []).length ? '' : el('div', { class: 'empty' }, !hasAI() ? `${noAIText} You can type the slides yourself.` : !hasSkill('slides') ? `${packText} You can type the slides yourself.` : 'No slide text yet. Pick a hook, then press "Write slide text". Or add slides yourself.'),
+      (p.slides || []).length ? '' : el('div', { class: 'empty' }, !hasAI() ? `${noAIText} You can type the slides yourself.` : !hasSkill('slides') ? [`${packText} You can type the slides yourself.`, ...teamLink()] : 'No slide text yet. Pick a hook, then press "Write slide text". Or add slides yourself.'),
       slideEditor(p, sync), sNote, sErr,
       el('div', { class: 'row-inline' }, copyBtn, briefBtn), sOut,
       el('p', { class: 'hint' }, 'Text only. Design the slides in your own tool, then attach the finished file above.'));

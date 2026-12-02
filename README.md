@@ -1,6 +1,6 @@
 # Founder AI OS
 
-by byrobxAI · version 0.10 · MIT · [byrobxai.com](https://byrobxai.com)
+by byrobxAI · version 0.12 · MIT · [byrobxai.com](https://byrobxai.com)
 
 Founder AI OS is an operating system for running your company with Claude Code. It gives you a company brain that
 remembers what is true, a Chief of Staff that plans and routes work, a daily Mission Control, one approval queue,
@@ -89,6 +89,7 @@ CLAUDE.md            Chief of Staff (AGENTS.md is the same, for other agents)
 shell/               the app (npm start)
 examples/demo/       made-up demo company (npm run demo)
 modules.json         which parts are installed and on
+addons.json          studios and agent teams you can add
 company-brain/       the memory of your company
 operator/            the base agent's workspace
 apps/content/        Content app
@@ -101,6 +102,21 @@ packs/               agent packs you add (empty by default)
 ```
 
 The menu of each app follows these folders, so what you see in the app has the same name on disk.
+
+## Add-ons
+
+Founder AI OS works fully on its own. Two kinds of add-ons build on it, both listed in `addons.json`:
+
+- **Studios** are separate apps that make the work: Design Studio (Visual), Reel Studio (Video) and Website Studio
+  (Website, with SEO and GEO). Until a studio is installed, its item shows in the Marketing menu, a little lighter,
+  with a small lock and a page about what it does. Put the studio folder in `apps/<id>/` and the item becomes a real
+  part of the menu.
+- **Agent teams** are agent packs for one part: content, ads, sales, projects and finance. Put the pack in
+  `packs/<id>/` and run `python3 install.py` (see "Agent packs" above).
+
+Settings > Add-ons shows what is installed and how to add the rest. Links to byrobxai.com only carry
+`?ref=founder-ai-os`. Switch off **Show add-on hints** there and the locked menu items, the hints and the
+"Add a team" card are gone.
 
 ## Your data
 

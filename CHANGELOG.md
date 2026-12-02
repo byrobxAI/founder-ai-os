@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.12.0 (2026-12-02)
+
+- **Add-ons.** `addons.json` lists the studios (Design Studio, Reel Studio, Website Studio) and the agent teams
+  (content, ads, sales, projects, finance): name, short description, place in the menu, link and how the app sees
+  that it is installed (`apps/<id>/package.json` for a studio, `packs/<id>/pack.json` for a team).
+- Marketing menu: Visual, Video and Website show as lighter items with a small lock until their studio is installed.
+  Each opens a quiet page: room for a preview, three lines on what it does and one link to byrobxai.com. An
+  installed studio becomes a real part of the menu.
+- Settings > Add-ons (new): every studio and team, installed or not, how to install it, and the switch
+  **Show add-on hints** (on by default). Off: locked items, hints and the "Add a team" card are gone.
+- Home > Agents (new): your agents and installed packs, plus one dashed "Add a team" card.
+- At most one hint per screen: a line in the playbook of a part ("More skills for Content are part of the Content
+  team"), one line in Playbook > Skills and agents, "by byrobxAI" in the sidebar footer as a link. In the Content
+  app a task without its skill names the Content team, with one link in the post drawer while hints are on; the Ads
+  app names the Ads team.
+- The operator still does every task itself with the base skill, and mentions a specialist team at most once per
+  session in one sentence (not when hints are off).
+- Links only carry `?ref=founder-ai-os`. No prices, banners, pop-ups, notifications, e-mail forms or telemetry.
+
 ## 0.11.1 (2026-12-02)
 
 - English only: language check in CI (`scripts/check-language.mjs`), last Dutch comment in the UI kit translated.

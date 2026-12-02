@@ -19,6 +19,10 @@
           "name": "Approve"
         },
         {
+          "id": "agents",
+          "name": "Agents"
+        },
+        {
           "id": "rhythm",
           "name": "Week and month"
         }

@@ -41,8 +41,23 @@ const GROUPS = [
   { id: 'marketing', name: 'Marketing', os: 'marketing' },
   { id: 'operations', name: 'Operations', os: 'operations' },
 ];
-const SECTION_ICON = { today: 'today', approve: 'approvals', rhythm: 'calendar', overview: 'dashboard', knowledge: 'knowledge', wiki: 'notes', proposals: 'proposals', capture: 'plus', app: 'board', playbook: 'library', leads: 'list', pipeline: 'pipeline', table: 'list', board: 'board' };
+const SECTION_ICON = { agents: 'agents', today: 'today', approve: 'approvals', rhythm: 'calendar', overview: 'dashboard', knowledge: 'knowledge', wiki: 'notes', proposals: 'proposals', capture: 'plus', app: 'board', playbook: 'library', leads: 'list', pipeline: 'pipeline', table: 'list', board: 'board' };
 const PART_ICON = { home: 'home', brain: 'brain', content: 'content', ads: 'ads', sales: 'sales', projects: 'projects', finance: 'finance' };
+// add-ons: small icons the UI kit does not have (same stroke style)
+const SVG = (d, cls = '') => `<svg class="wr-ic${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const EXTRA = {
+  lock: '<rect x="5.5" y="10.5" width="13" height="9" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
+  out: '<path d="M8 16 16 8M9.5 8H16v6.5"/>',
+  visual: '<rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9.5" cy="10" r="1.6"/><path d="m20 15.5-4.5-4.5L6 19"/>',
+  video: '<rect x="3.5" y="6" width="12.5" height="12" rx="2"/><path d="m16 10.5 4.5-2.5v8L16 13.5"/>',
+};
+const ic = (name, cls = '') => (EXTRA[name] ? SVG(EXTRA[name], cls) : icon(name, cls));
+const hints = () => !!(S && S.hints);
+const studios = () => (S.addons && S.addons.studios) || [];
+const teams = () => (S.addons && S.addons.teams) || [];
+const teamFor = (moduleId) => teams().find((t) => (t.modules || []).includes(moduleId));
+// a link to byrobxai.com: opens in a new tab, only ?ref=founder-ai-os in the address (no tracking)
+const outLink = (url, text, cls = 'fa-hint') => `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}${ic('out', 'wr-ic-sm')}</a>`;
 const closed = new Set(JSON.parse((() => { try { return localStorage.getItem('faios-closed') || '[]'; } catch { return '[]'; } })()));
 const saveClosed = () => { try { localStorage.setItem('faios-closed', JSON.stringify([...closed])); } catch {} };
 
@@ -54,16 +69,19 @@ function sidebar() {
   const nav = (href, ic, label, active, extra = '') => `<a class="wr-nav${active ? ' wr-active' : ''}" href="#/${href}"${active ? ' aria-current="page"' : ''}>${icon(ic)}<span>${esc(label)}</span>${extra}</a>`;
   const tree = GROUPS.map((g) => {
     const parts = mods.filter((m) => m.group === g.id);
-    if (!parts.length) return '';
+    // studios that are not installed: a lighter menu item with a small lock (hidden when add-on hints are off)
+    const holders = hints() ? studios().filter((x) => !x.installed && x.menu && x.menu.group === g.id) : [];
+    if (!parts.length && !holders.length) return '';
     const body = parts.map((m) => {
       const secs = m.sections || [];
       if (m.group === 'home' || m.group === 'brain') return secs.map((s) => nav(`${m.id}/${s.id}`, SECTION_ICON[s.id] || 'list', s.name, r.part === m.id && r.section === s.id)).join('');
       const isOpen = !closed.has(`part:${m.id}`);
       const label = m.agent === 'basic' ? 'basic' : m.agent;
+      const partIcon = PART_ICON[m.id] || (m.addon && (studios().find((x) => x.id === m.id)?.menu?.icon)) || 'board';
       return `<div class="wr-disc${isOpen ? '' : ' wr-closed'}" data-part="${esc(m.id)}">
-        <button class="wr-nav fa-disc" type="button" aria-expanded="${isOpen}" data-toggle="part:${esc(m.id)}">${icon('chevron', 'wr-tw')}${icon(PART_ICON[m.id] || 'board')}<span>${esc(m.name)}</span><span class="fa-label">${esc(label)}</span></button>
+        <button class="wr-nav fa-disc" type="button" aria-expanded="${isOpen}" data-toggle="part:${esc(m.id)}">${icon('chevron', 'wr-tw')}${ic(partIcon)}<span>${esc(m.name)}</span><span class="fa-label">${esc(label)}</span></button>
         <div class="wr-sub">${secs.map((s) => nav(`${m.id}/${s.id}`, SECTION_ICON[s.id] || 'list', s.name, r.part === m.id && r.section === s.id)).join('')}</div></div>`;
-    }).join('');
+    }).join('') + holders.map((x) => `<a class="wr-nav fa-addon${r.part === x.id ? ' wr-active' : ''}" href="#/${esc(x.id)}/about"${r.part === x.id ? ' aria-current="page"' : ''} title="${esc(x.name)}, not installed">${ic(x.menu.icon || 'board')}<span>${esc(x.menu.name)}</span>${ic('lock', 'fa-lock')}<span class="wr-sr">not installed</span></a>`).join('');
     const gOpen = !closed.has(`grp:${g.id}`);
     return `<div class="wr-grp${gOpen ? '' : ' wr-closed'}"><button class="wr-grp-head" type="button" aria-expanded="${gOpen}" data-toggle="grp:${g.id}"><span class="wr-os-dot" style="background:var(--wr-os-${g.os}-soft);color:var(--wr-os-${g.os})">${icon(g.os)}</span><span>${g.name}</span>${icon('chevron', 'wr-caret')}</button><div class="wr-grp-body">${body}</div></div>`;
   }).join('');
@@ -77,7 +95,7 @@ function sidebar() {
     <div class="wr-side-foot">
       ${nav('settings/integrations', 'settings', 'Settings', r.part === 'settings')}
       <button class="wr-nav fa-theme" type="button" role="switch" aria-checked="${theme === 'dark'}" data-theme-toggle>${icon(theme === 'dark' ? 'moon' : 'sun')}<span>${theme === 'dark' ? 'Dark' : 'Light'}</span><kbd>Shift D</kbd></button>
-      <p class="fa-foot">by byrobxAI · runs on this computer</p>
+      <p class="fa-foot">${hints() && S.addons.site ? `<a href="${esc(S.addons.site)}" target="_blank" rel="noopener">by byrobxAI</a>` : 'by byrobxAI'} · runs on this computer</p>
     </div></aside>`;
 }
 
@@ -193,10 +211,17 @@ async function appView(main, id) {
   const st = m.status || {};
   main.classList.add('fa-full');
   // in demo mode the Content app fills itself with sample items from the demo company's photos (?demo=N tops up to N)
-  const url = (port) => `http://localhost:${port}/${S.demo && st.demo && id === 'content' ? '?demo=36' : ''}`;
+  // with add-on hints on, the app may show one link to its agent team next to a task that needs it (?hints=1)
+  const url = (port) => {
+    const q = new URLSearchParams();
+    if (S.demo && st.demo && id === 'content') q.set('demo', '36');
+    if (hints() && teamFor(id) && !teamFor(id).installed) q.set('hints', '1');
+    return `http://localhost:${port}/${q.toString() ? `?${q}` : ''}`;
+  };
   const frame = (port) => `<div class="fa-appbar"><span>${icon(PART_ICON[id] || 'board', 'wr-ic-sm')} ${esc(m.name)} · localhost:${port}</span><a class="wr-tbtn" href="${url(port)}" target="_blank" rel="noopener">${icon('share', 'wr-ic-sm')}Open in its own tab</a></div><iframe class="fa-frame" src="${url(port)}" title="${esc(m.name)}"></iframe>`;
   if (st.running) { main.innerHTML = frame(st.port); return; }
   main.classList.remove('fa-full');
+  if (!m.app) { main.innerHTML = studioInstalled(m); return; }
   main.innerHTML = head('marketing', PART_ICON[id] || 'board', m.name, `${m.name} is its own app in ${m.path}. Start it here, or run npm start in that folder.`) +
     `<div class="wr-card fa-pad fa-callout">${illustration('sprout')}<div><b>${esc(m.name)} is not running</b><p>Port ${st.port}. ${S.demo && !st.demo ? 'This app has no demo mode: start Founder AI OS without --demo to use it.' : 'Your files stay in this folder. Nothing is posted.'}</p><button class="wr-btn wr-btn-primary" type="button" id="start">${icon('bolt', 'wr-ic-sm')}Start ${esc(m.name)}</button></div></div>`;
   $('#start', main).onclick = async (e) => {
@@ -213,6 +238,7 @@ async function partPlaybook(main, id) {
   const g = pb.groups.find((x) => x.id === id) || { skills: [], where: `${m.path}skills/` };
   main.innerHTML = head(m.group, 'library', `${m.name} playbook`, `What the agents know and can do for ${m.name}. Skills live in ${g.where}; an agent pack adds its own in packs/.`) +
     sec('Skills', g.skills.length) + skillCards(g.skills) +
+    (hints() && teamFor(id) && !teamFor(id).installed ? `<p class="fa-note">${outLink(teamFor(id).url, `More skills for ${m.name} are part of the ${teamFor(id).name}`)}</p>` : '') +
     (m.app ? `<p class="wr-muted fa-note">Context files (pillars, tone of voice, audience, offer) are edited in the app itself, under Playbook.</p>` : `<p class="wr-muted fa-note">Data and format: <a href="#/playbook/docs?path=${encodeURIComponent(m.path + 'README.md')}"><code>${esc(m.path)}README.md</code></a>. Without an agent pack the base agent operator does the work with these skills.</p>`);
 }
 const skillCards = (skills) => (skills.length ? `<div class="wr-approve-grid">${skills.map((s) => `<article class="wr-card wr-ap"><div class="wr-ap-top"><b class="fa-skill">${esc(s.name)}</b><span class="wr-pill ${s.label === 'basic' ? 'wr-st-none' : 'wr-st-done'}">${esc(s.label)}</span></div><p>${esc(s.description)}</p><div class="wr-ap-foot"><code>${esc(s.path)}</code></div></article>`).join('')}</div>` : empty('box', 'No skills here.'));
@@ -221,8 +247,53 @@ VIEWS['playbook/skills'] = async (main) => {
   const pb = pbCache = await api('/api/playbook');
   main.innerHTML = head('home', 'agents', 'Skills and agents', 'Everything the Chief of Staff, the operator and the apps can do, read from the skill folders. Same names as on disk.') +
     sec('Agents', pb.agents.length) + `<div class="wr-approve-grid">${pb.agents.map((a) => `<article class="wr-card wr-ap"><div class="wr-ap-top"><b class="fa-skill">${esc(a.name)}</b><span class="wr-pill ${(a.label || 'basic') === 'basic' ? 'wr-st-none' : 'wr-st-done'}">${esc(a.label || 'basic')}</span></div><p>${esc(a.description)}</p><div class="wr-ap-foot"><code>${esc(a.path)}</code></div></article>`).join('')}</div>` +
-    pb.groups.map((g) => sec(g.name, g.skills.length, `<span class="wr-more"><code>${esc(g.where)}</code></span>`) + skillCards(g.skills)).join('');
+    pb.groups.map((g) => sec(g.name, g.skills.length, `<span class="wr-more"><code>${esc(g.where)}</code></span>`) + skillCards(g.skills)).join('') +
+    missingTeamsLine();
 };
+// one quiet line: which parts have a specialist team that is not installed
+function missingTeamsLine() {
+  if (!hints()) return '';
+  const names = S.modules.filter((m) => m.enabled && teamFor(m.id) && !teamFor(m.id).installed).map((m) => m.name);
+  if (!names.length) return '';
+  const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0];
+  return `<p class="fa-note">${outLink(teamFor(S.modules.find((m) => m.name === names[0]).id).url, `More skills for ${list} are part of the agent teams`)}</p>`;
+}
+
+// ---------- Home > Agents ----------
+VIEWS['home/agents'] = async (main) => {
+  const pb = pbCache = await api('/api/playbook');
+  const open = teams().filter((t) => !t.installed);
+  const add = hints() && open.length
+    ? `<a class="wr-card wr-hov wr-ap fa-addcard" href="${esc(open[0].url)}" target="_blank" rel="noopener"><div class="wr-ap-top"><b class="fa-skill">${icon('plus', 'wr-ic-sm')} Add a team</b>${ic('out', 'wr-ic-sm')}</div><p>A team of specialist agents for one part, on top of the operator. It installs as a folder in <code>packs/</code>.</p><div class="wr-ap-foot"><span class="wr-muted fa-small">byrobxai.com/teams</span></div></a>`
+    : '';
+  main.innerHTML = head('home', 'agents', 'Agents', 'Who does the work. The Chief of Staff plans and routes, the operator takes every task until an agent pack adds a team for a part.') +
+    sec('Your agents', pb.agents.length) +
+    `<div class="wr-approve-grid">${pb.agents.map((a) => `<article class="wr-card wr-ap"><div class="wr-ap-top"><b class="fa-skill">${esc(a.name)}</b><span class="wr-pill ${(a.label || 'basic') === 'basic' ? 'wr-st-none' : 'wr-st-done'}">${esc(a.label || 'basic')}</span></div><p>${esc(a.description)}</p><div class="wr-ap-foot"><code>${esc(a.path)}</code></div></article>`).join('')}${add}</div>` +
+    (pb.packs.length ? sec('Installed packs', pb.packs.length) + `<div class="wr-card fa-rows">${pb.packs.map((p) => `<div class="fa-row">${icon('agents')}<span><b>${esc(p.name)}</b><small>packs/${esc(p.id)}/ · ${esc((p.modules || []).join(', ') || 'all parts')}</small></span><span class="wr-pill wr-st-done">${esc(p.version || 'installed')}</span></div>`).join('')}</div>` : '');
+};
+
+// ---------- studios: placeholder page (not installed) ----------
+function studioPage(x) {
+  return head('marketing', 'board', x.menu.name, x.summary).replace(/<div class="wr-p-icon"[^>]*>[\s\S]*?<\/div>/, `<div class="wr-p-icon" style="background:var(--wr-os-marketing-soft);color:var(--wr-os-marketing)">${ic(x.menu.icon || 'board')}</div>`) +
+    `<section class="wr-card fa-studio">
+      <div class="fa-preview" role="img" aria-label="Preview of ${esc(x.name)}"><span>${ic(x.menu.icon || 'board')}</span><small>Preview of ${esc(x.name)}</small></div>
+      <div class="fa-studio-body"><h2>${esc(x.name)}</h2>
+        <ul class="fa-checks">${(x.lines || []).slice(0, 3).map((l) => `<li>${icon('check', 'wr-ic-sm')}<span>${esc(l)}</span></li>`).join('')}</ul>
+        <a class="wr-btn wr-btn-primary" href="${esc(x.url)}" target="_blank" rel="noopener">See ${esc(x.name)} on byrobxai.com${ic('out', 'wr-ic-sm')}</a>
+        <p class="wr-muted fa-small">${esc(x.name)} is a separate app. Put its folder in <code>apps/${esc(x.id)}/</code> and this item becomes ${esc(x.menu.name)} in your menu.</p>
+      </div></section>`;
+}
+// installed studio without a known port: how to start it
+function studioInstalled(m) {
+  return head('marketing', 'board', m.name, `${m.name} is installed in ${m.path}.`) +
+    `<div class="wr-card fa-pad fa-callout">${illustration('sprout')}<div><b>Start it in its own folder</b><p>Run <code>npm start</code> inside <code>${esc(m.path)}</code> and open the address it shows. Its README says more.</p></div></div>`;
+}
+async function studioView(main, id) {
+  const x = studios().find((s) => s.id === id);
+  const m = S.modules.find((s) => s.id === id);
+  if (m) return appView(main, id);
+  main.innerHTML = studioPage(x);
+}
 VIEWS['playbook/context'] = async (main) => {
   const pb = pbCache = await api('/api/playbook');
   main.innerHTML = head('brain', 'knowledge', 'Context', 'The brand core every agent reads first: company, offer, audience, voice, market. Folder: company-brain/knowledge/brand-core/.') + pageList(pb.context);
@@ -239,10 +310,11 @@ VIEWS['settings/integrations'] = async (main) => {
   const [it] = await Promise.all([api('/api/integrations')]);
   const theme = document.documentElement.getAttribute('data-theme');
   main.innerHTML = head('operations', 'settings', 'Settings', 'Integrations, parts and appearance. Keys are stored in local files that git ignores.') +
+    settingsTabs('integrations') +
     sec('Integrations', it.items.length) +
     `<div class="wr-card fa-rows">${it.items.map((i) => `<div class="fa-row"><span class="fa-dot ${i.on ? 'on' : ''}" aria-hidden="true"></span><span><b>${esc(i.name)}</b><small>${esc(i.detail)}</small></span><span class="wr-pill ${i.on ? 'wr-st-done' : 'wr-st-none'}">${i.on ? (i.kind === 'Runtime' ? 'Found' : 'Connected') : i.kind === 'Optional' ? 'Not set' : 'Missing'}</span></div>`).join('')}</div>` +
     sec('Parts', '', `<span class="wr-more">modules.json</span>`) +
-    `<div class="wr-card fa-rows">${S.modules.map((m) => `<label class="fa-row"><span>${icon(PART_ICON[m.id] || 'board')}</span><span><b>${esc(m.name)}</b><small>${esc(m.path)} · agent: ${esc(m.agent)}</small></span>${m.group === 'home' || m.group === 'brain' ? '<span class="wr-muted fa-small">always on</span>' : `<input type="checkbox" role="switch" data-mod="${esc(m.id)}" ${m.enabled ? 'checked' : ''} ${S.demo ? 'disabled' : ''}>`}</label>`).join('')}</div>` +
+    `<div class="wr-card fa-rows">${S.modules.filter((m) => !m.addon).map((m) => `<label class="fa-row"><span>${icon(PART_ICON[m.id] || 'board')}</span><span><b>${esc(m.name)}</b><small>${esc(m.path)} · agent: ${esc(m.agent)}</small></span>${m.group === 'home' || m.group === 'brain' ? '<span class="wr-muted fa-small">always on</span>' : `<input type="checkbox" role="switch" data-mod="${esc(m.id)}" ${m.enabled ? 'checked' : ''} ${S.demo ? 'disabled' : ''}>`}</label>`).join('')}</div>` +
     sec('Money', '', `<span class="wr-more">used by Sales now, Finance later</span>`) +
     `<form class="wr-card fa-pad fa-form fa-grid" id="money"><label class="fa-fld"><span>Base currency</span><select name="currency" ${S.demo ? 'disabled' : ''}><option value="">Choose</option>${S.currencies.map((c) => `<option${c === S.money.currency ? ' selected' : ''}>${c}</option>`).join('')}</select></label>
       <label class="fa-fld"><span>Country and VAT preset</span><select name="country" ${S.demo ? 'disabled' : ''}>${S.vatPresets.map((v) => `<option value="${v.id}"${v.id === S.money.country ? ' selected' : ''}>${esc(v.name)}${v.rate != null ? `, ${v.rate}%` : ''}</option>`).join('')}</select></label>
@@ -261,6 +333,29 @@ VIEWS['settings/integrations'] = async (main) => {
     if (e.target.id !== 'money') return;
     try { await api('/api/money', { body: Object.fromEntries(new FormData(e.target)) }); S = await api('/api/state'); toast('Saved', 'Money settings'); render(); }
     catch (err) { toast('Not saved', err.message); }
+  };
+};
+
+const settingsTabs = (active) => `<div class="wr-seg fa-seg fa-tabs" role="tablist" aria-label="Settings">${[['integrations', 'General'], ['addons', 'Add-ons']].map(([id, name]) => `<a role="tab" href="#/settings/${id}" aria-selected="${active === id}" aria-checked="${active === id}">${name}</a>`).join('')}</div>`;
+
+// ---------- Settings > Add-ons ----------
+VIEWS['settings/addons'] = async (main) => {
+  const row = (x, kind) => {
+    const where = kind === 'studio' ? `apps/${x.id}/` : `packs/${x.id}/`;
+    const how = kind === 'studio' ? `put the folder in ${where}.` : `put the folder in ${where} and run python3 install.py.`;
+    const icn = kind === 'studio' ? (x.menu && x.menu.icon) || 'board' : 'agents';
+    return `<div class="fa-row fa-addon-row">${ic(icn)}<span><b>${esc(x.name)}${kind === 'studio' ? ` <span class="wr-muted fa-small">· ${esc(x.menu.name)}</span>` : ''}</b><small>${esc(x.summary)}</small><small>${x.installed ? `Installed in <code>${esc(where)}</code>.` : `Install: ${esc(how)}`} ${x.installed ? '' : outLink(x.url, 'byrobxai.com', 'fa-hint fa-small')}</small></span><span class="wr-pill ${x.installed ? 'wr-st-done' : 'wr-st-none'}">${x.installed ? 'Installed' : 'Not installed'}</span></div>`;
+  };
+  main.innerHTML = head('operations', 'settings', 'Settings', 'Studios and agent teams you can add. Founder AI OS works fully without them.') +
+    settingsTabs('addons') +
+    `<div class="wr-card fa-rows fa-gap"><label class="fa-row"><span>${ic('lock')}</span><span><b>Show add-on hints</b><small>Menu items with a small lock, one link per screen where a team or studio fits, and the footer link. Off: only this page lists them.</small></span><input type="checkbox" role="switch" data-hints ${hints() ? 'checked' : ''} ${S.demo ? 'disabled' : ''}></label></div>` +
+    sec('Studios', studios().length, '<span class="wr-more">apps/</span>') + `<div class="wr-card fa-rows">${studios().map((x) => row(x, 'studio')).join('')}</div>` +
+    sec('Agent teams', teams().length, '<span class="wr-more">packs/</span>') + `<div class="wr-card fa-rows">${teams().map((x) => row(x, 'team')).join('')}</div>` +
+    `<p class="wr-muted fa-note">The list comes from <code>addons.json</code>. Links only carry <code>?ref=founder-ai-os</code>; nothing about you or your company leaves this computer.${S.demo ? ' Demo: settings are read-only.' : ''}</p>`;
+  main.onchange = async (e) => {
+    const c = e.target.closest('[data-hints]'); if (!c) return;
+    try { await api('/api/hints', { body: { on: c.checked } }); S = await api('/api/state'); render(); }
+    catch (err) { toast('Not changed', err.message); c.checked = !c.checked; }
   };
 };
 
@@ -321,6 +416,7 @@ async function render() {
   const key = `${r.part}/${r.section}`;
   try {
     if (VIEWS[key]) await VIEWS[key](main);
+    else if (studios().some((x) => x.id === r.part)) await studioView(main, r.part);
     else if (r.section === 'app' && S.modules.some((m) => m.id === r.part && m.app)) await appView(main, r.part);
     else if (r.section === 'playbook' && S.modules.some((m) => m.id === r.part)) await partPlaybook(main, r.part);
     else if (r.part === 'playbook') await VIEWS['playbook/skills'](main);

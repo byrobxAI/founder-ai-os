@@ -33,6 +33,32 @@ const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
 const readText = (f) => { try { return fs.readFileSync(f, 'utf8'); } catch { return ''; } };
 const version = () => readText(path.join(ROOT, 'VERSION')).trim() || '0.0.0';
 const modulesFile = () => readJSON(path.join(ROOT, 'modules.json'), { modules: [] });
+
+// ---------- add-ons ----------
+// addons.json lists the studios and agent teams that can be added. Founder AI OS works fully without them.
+// Installed = the folder is there (a studio in apps/<id>/, a team as packs/<id>/pack.json). Nothing is fetched online.
+const addonsFile = () => readJSON(path.join(ROOT, 'addons.json'), { studios: [], teams: [] });
+const isInstalled = (a) => {
+  const d = a.detect || {};
+  const f = inside(ROOT, d.type === 'folder' ? path.join(d.path || '', d.file || '') : d.path || '');
+  return !!f && f !== ROOT && fs.existsSync(f);
+};
+// add-on hints (menu placeholders, one hint per screen, footer link): on unless switched off in Settings > Add-ons
+const hintsOn = () => (DEMO ? readJSON(path.join(DATA, 'company.json'), {}).addonHints !== false : readJSON(STATE, {}).addonHints !== false);
+function addons() {
+  const a = addonsFile();
+  const pick = (x) => ({ ...x, installed: isInstalled(x) });
+  return { site: a.site || '', studios: (a.studios || []).map(pick), teams: (a.teams || []).map(pick) };
+}
+// an installed studio becomes a part of the menu like Content and Ads (group and name from addons.json)
+function studioModules() {
+  return addons().studios.filter((x) => x.installed).map((x) => ({
+    id: x.id, group: (x.menu && x.menu.group) || 'marketing', name: (x.menu && x.menu.name) || x.name, enabled: true, agent: 'studio',
+    path: `apps/${x.id}/`, standalone: true, addon: true, ...(x.app && x.app.port ? { app: { start: x.app.start || 'npm start', port: x.app.port } } : {}),
+    sections: [{ id: 'app', name: 'Open app' }],
+  }));
+}
+const allModules = () => [...modulesFile().modules, ...studioModules()];
 // a path from the browser must stay inside its base folder
 const inside = (base, rel) => { const f = path.resolve(base, '.' + path.sep + String(rel || '')); return f === base || f.startsWith(base + path.sep) ? f : null; };
 
@@ -102,8 +128,8 @@ async function appStatus(m) {
 async function state() {
   const s = readJSON(STATE, {});
   const mods = [];
-  for (const m of modulesFile().modules) mods.push({ ...m, status: await appStatus(m) });
-  return { demo: DEMO, version: version(), company: company(), money: money(), currencies: CURRENCIES, vatPresets: VAT_PRESETS, onboarded: DEMO || !!s.onboarded, modules: mods };
+  for (const m of allModules()) mods.push({ ...m, status: await appStatus(m) });
+  return { demo: DEMO, hints: hintsOn(), addons: addons(), version: version(), company: company(), money: money(), currencies: CURRENCIES, vatPresets: VAT_PRESETS, onboarded: DEMO || !!s.onboarded, modules: mods };
 }
 
 // ---------- Mission Control ----------
@@ -176,7 +202,7 @@ function playbook() {
     { id: 'rhythm', name: 'Rhythm and Chief of Staff', where: '.claude/skills/', skills: skillsIn(path.join(ROOT, '.claude', 'skills'), 'basic', 'root') },
     { id: 'brain', name: 'Brain', where: 'company-brain/.claude/skills/', skills: skillsIn(path.join(ROOT, 'company-brain', '.claude', 'skills'), 'basic', 'company-brain') },
   ];
-  for (const m of modulesFile().modules) {
+  for (const m of allModules()) {
     if (!m.enabled || m.group === 'home' || m.group === 'brain') continue;
     groups.push({ id: m.id, name: m.name, where: `${m.path}skills/`, skills: skillsIn(path.join(ROOT, m.path, 'skills'), 'basic', m.path) });
   }
@@ -221,7 +247,7 @@ async function integrations() {
 
 // ---------- apps ----------
 async function startApp(id) {
-  const m = modulesFile().modules.find((x) => x.id === id && x.enabled && x.app);
+  const m = allModules().find((x) => x.id === id && x.enabled && x.app);
   if (!m) return { error: 'unknown app' };
   const st = await appStatus(m);
   if (st.running) return { ok: true, port: st.port, already: true };
@@ -332,6 +358,12 @@ const server = http.createServer(async (req, res) => {
         if (parts[3] === 'task') return reply(OPS.projects.task(parts[2], b));
       }
       return reply(null);
+    }
+    if (p === '/api/hints' && req.method === 'POST') {
+      if (DEMO) return readOnly(res);
+      const b = await body(req); const s = readJSON(STATE, {});
+      s.addonHints = !!b.on; fs.writeFileSync(STATE, JSON.stringify(s, null, 2) + '\n');
+      return send(res, 200, { ok: true, hints: s.addonHints });
     }
     if (p === '/api/integrations') return send(res, 200, await integrations());
     if (p.startsWith('/api/apps/') && p.endsWith('/start') && req.method === 'POST') {

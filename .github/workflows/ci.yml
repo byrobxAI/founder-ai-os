@@ -41,6 +41,8 @@ jobs:
           curl -sf http://127.0.0.1:4785/api/today | grep -q 'count' || (cat /tmp/demo.log; exit 1)
           curl -sf http://127.0.0.1:4785/api/sales | grep -q 'demo-l01' || (cat /tmp/demo.log; exit 1)
           curl -sf http://127.0.0.1:4785/api/projects | grep -q 'demo-p01' || (cat /tmp/demo.log; exit 1)
+          curl -sf http://127.0.0.1:4785/api/state | grep -q '"id":"design-studio"' || (cat /tmp/demo.log; exit 1)
+          curl -sf http://127.0.0.1:4785/api/state | grep -q '"hints":true' || (cat /tmp/demo.log; exit 1)
           python3 tools/mission_control.py --json | grep -q 'operations' || exit 1
           (cd apps/content && PORT=4790 node server.mjs > /tmp/content.log 2>&1 &)
           (cd apps/ads && PORT=4800 node server.mjs > /tmp/ads.log 2>&1 &)

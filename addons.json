@@ -1,0 +1,91 @@
+{
+  "_note": "Add-ons for Founder AI OS: studios (apps that make the work) and agent teams (packs). Founder AI OS works fully without them. The app reads this file for the menu placeholders, Settings > Add-ons and the hints, and checks 'detect' to see what is installed. Links only carry ?ref=founder-ai-os: no personal data, no telemetry. Turn the hints off in Settings > Add-ons.",
+  "version": 1,
+  "site": "https://byrobxai.com/?ref=founder-ai-os",
+  "studios": [
+    {
+      "id": "design-studio",
+      "name": "Design Studio",
+      "menu": { "group": "marketing", "name": "Visual", "icon": "visual" },
+      "summary": "Design systems per brand, and carousels, visuals, banners and presentations made as layers.",
+      "lines": [
+        "Add a design system per brand: colours, fonts, logo and layouts in one place.",
+        "Make carousels, single visuals, banners and presentations, every text and image a layer you can edit.",
+        "Claude Code makes designs from your brief, and you finish them in the studio."
+      ],
+      "url": "https://byrobxai.com/design-studio?ref=founder-ai-os",
+      "detect": { "type": "folder", "path": "apps/design-studio/", "file": "package.json" },
+      "app": { "start": "npm start", "port": 4820 }
+    },
+    {
+      "id": "reel-studio",
+      "name": "Reel Studio",
+      "menu": { "group": "marketing", "name": "Video", "icon": "video" },
+      "summary": "A reel editor: drop in your recording, pick a style and get a cut reel with captions back.",
+      "lines": [
+        "Drop in your own recording, pick a style and a recipe, and get a cut reel back.",
+        "Edit on your speech: cut silences and slips, captions in many styles.",
+        "One project in every format, from 9:16 to 16:9."
+      ],
+      "url": "https://byrobxai.com/reel-studio?ref=founder-ai-os",
+      "detect": { "type": "folder", "path": "apps/reel-studio/", "file": "package.json" },
+      "app": null
+    },
+    {
+      "id": "website-studio",
+      "name": "Website Studio",
+      "menu": { "group": "marketing", "name": "Website", "icon": "seo" },
+      "summary": "Your website with SEO and GEO: pages, copy and structure built from your Company Brain.",
+      "lines": [
+        "Pages, copy and structure for your website, built from your brand core.",
+        "SEO and GEO: titles, descriptions and structured data, and answers that AI search can quote.",
+        "Claude Code builds and updates the pages; you review every change."
+      ],
+      "url": "https://byrobxai.com/website-studio?ref=founder-ai-os",
+      "detect": { "type": "folder", "path": "apps/website-studio/", "file": "package.json" },
+      "app": null
+    }
+  ],
+  "teams": [
+    {
+      "id": "content-team",
+      "name": "Content team",
+      "modules": ["content"],
+      "summary": "Specialist agents for content: month plans, hooks, captions, slide text and a check before you approve.",
+      "url": "https://byrobxai.com/teams?ref=founder-ai-os",
+      "detect": { "type": "pack", "path": "packs/content-team/pack.json" }
+    },
+    {
+      "id": "ads-team",
+      "name": "Ads team",
+      "modules": ["ads"],
+      "summary": "Specialist agents for static ads: concepts, hooks, image prompts, layered ads and an independent check.",
+      "url": "https://byrobxai.com/teams?ref=founder-ai-os",
+      "detect": { "type": "pack", "path": "packs/ads-team/pack.json" }
+    },
+    {
+      "id": "sales-team",
+      "name": "Sales team",
+      "modules": ["sales"],
+      "summary": "Specialist agents for sales: lead research and scoring, first messages as drafts, call prep and proposals.",
+      "url": "https://byrobxai.com/teams?ref=founder-ai-os",
+      "detect": { "type": "pack", "path": "packs/sales-team/pack.json" }
+    },
+    {
+      "id": "project-team",
+      "name": "Project team",
+      "modules": ["projects"],
+      "summary": "Specialist agents for projects: planning, budget and capacity, risks, meeting prep and weekly updates.",
+      "url": "https://byrobxai.com/teams?ref=founder-ai-os",
+      "detect": { "type": "pack", "path": "packs/project-team/pack.json" }
+    },
+    {
+      "id": "finance-team",
+      "name": "Finance team",
+      "modules": ["finance"],
+      "summary": "Specialist agents for money: draft invoices, expenses, cash flow and the monthly report.",
+      "url": "https://byrobxai.com/teams?ref=founder-ai-os",
+      "detect": { "type": "pack", "path": "packs/finance-team/pack.json" }
+    }
+  ]
+}
