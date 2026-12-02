@@ -1,6 +1,6 @@
 {
   "name": "ads-os",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "description": "Ads OS by byrobxAI: one board for every static ad, with an editor where every word is a layer.",
   "type": "module",

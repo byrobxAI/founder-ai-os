@@ -42,7 +42,7 @@ Node.js is the free program that runs Ads OS on your computer.
 
 ## Step 2. Unzip Ads OS
 
-1. Find the file `ads-os-v1.2.zip` in your Downloads.
+1. Find the file `ads-os-v1.2.1.zip` in your Downloads.
 2. **Mac:** double-click it. **Windows:** right-click, choose **Extract All**, then **Extract**.
 3. Move the folder `ads-os` to a place you will remember, for example your Documents folder. Do not leave it in
    Downloads: your ads and brand are saved inside this folder.

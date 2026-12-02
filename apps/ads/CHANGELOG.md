@@ -1,6 +1,12 @@
 # Changelog
 
-## 1.2.0 (2026-12-02)
+## 1.2.1 (2026-12-02)
+
+- Agent packs: a folder in `packs/` only counts for this app when its `pack.json` names the app under
+  `modules` (or has no `modules`). Two packs with a skill of the same name for different apps no longer clash.
+  Folders whose name starts with `_` or `.` are skipped.
+
+## 1.2.0 (2026-12-01)
 
 Workspace look, same as Content OS.
 

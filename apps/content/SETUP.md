@@ -40,7 +40,7 @@ Node.js is the free program that runs Content OS on your computer.
 
 ## Step 2. Unzip Content OS
 
-1. Find the file `content-os-v1.3.zip` in your Downloads.
+1. Find the file `content-os-v1.3.1.zip` in your Downloads.
 2. **Mac:** double-click it. **Windows:** right-click, choose **Extract All**, then **Extract**.
 3. Move the folder `content-os` to a place you will remember, for example your Documents folder.
    Do not leave it in Downloads: your plan and uploads are saved inside this folder.

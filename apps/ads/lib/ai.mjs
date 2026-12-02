@@ -8,6 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn, execFileSync } from 'node:child_process';
+// A pack only counts for this app when its pack.json names the app under modules (or has no modules).
 const servesApp = (dir) => { try { const j = JSON.parse(fs.readFileSync(path.join(dir, 'pack.json'), 'utf8')); return !Array.isArray(j.modules) || j.modules.includes('ads'); } catch { return true; } };
 
 const TASKS = {
