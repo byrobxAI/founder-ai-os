@@ -122,6 +122,12 @@ const monthNav = () => el('span', { class: 'month-nav' },
 const drop = el('div', { class: 'drop', id: 'drop' },
   el('div', { class: 'drop__empty', html: `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="7" y="11" width="34" height="26" rx="5" stroke="currentColor" stroke-width="1.6"/><circle cx="18" cy="21" r="3.2" stroke="currentColor" stroke-width="1.6"/><path d="m9 34 9-8 6 5 6-7 10 10" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><b>Drop a month of content here</b><span>Photos and videos. They stay on this computer.</span>` }));
 const orbStage = el('div'); drop.append(orbStage);
+// Full screen for the Upload Bay (Fullscreen API). The orb follows the new size through its ResizeObserver.
+const FULL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+const fullBtn = el('button', { type: 'button', class: 'drop__full', 'aria-label': 'Full screen', title: 'Full screen', html: FULL_ICON });
+fullBtn.addEventListener('click', () => (document.fullscreenElement ? document.exitFullscreen() : drop.requestFullscreen?.())?.catch?.(() => {}));
+document.addEventListener('fullscreenchange', () => { const on = document.fullscreenElement === drop; fullBtn.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen'); fullBtn.title = on ? 'Exit full screen' : 'Full screen'; });
+if (document.fullscreenEnabled) drop.append(fullBtn);
 const status = el('div', { class: 'status', role: 'status' }, 'Ready.');
 const tray = (label, id, cls = '') => el('div', { class: `tray ${cls}` }, el('div', { class: 'tray__h' }, el('b', {}, label), el('span', { 'data-n': '' }, '0')), el('div', { class: 'tray__items osk-target', id }));
 const trayUnplanned = tray('Unplanned', 'tray-unplanned'), trayDup = tray('Duplicates', 'tray-dup', 'tray--dup');

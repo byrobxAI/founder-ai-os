@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.1 (2026-12-03)
+
+- Content app 1.3.3: larger views. The Upload Bay on Plan is wider, fills the screen height and has a full screen button, and
+  the orb grows with it. Mix has a thicker pillar bar and thicker target tracks that line up, with labels of at least
+  13 px. Light and dark. On a phone the Upload Bay stays at most one screen wide.
+
 ## 0.13.0 (2026-12-02)
 
 - **Six studios in `addons.json`.** Design Studio (Visual), Reel Studio (Video), Photo & Video Studio

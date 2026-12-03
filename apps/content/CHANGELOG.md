@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.3 (2026-12-03)
+
+- Larger views. The Upload Bay on Plan is wider, fills the screen height and has a full screen button; the orb grows with it.
+  Mix shows a thicker pillar bar and thicker target tracks, all tracks line up, and small labels are at least 13 px.
+  On a phone the Upload Bay stays at most one screen wide and the Mix rows wrap.
+
 ## 1.3.2 (2026-12-02)
 
 - Language check in CI: the repository is English only.
