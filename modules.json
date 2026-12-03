@@ -1,5 +1,5 @@
 {
-  "_note": "Register of the parts of Founder AI OS. The Mission Control app (apps/mission-control/), Mission Control and the operator read this file. 'agent' is 'basic' (the base skills) or the id of an installed agent pack, shown as a label. Only parts that exist are listed. 'sections' are the items under the part in the sidebar; their names follow the folders. Work data lives in the root folders (content/, ads/, sales/, projects/, finance/), code in apps/. 'data' names the work folder of an app.",
+  "_note": "Register of the parts of Founder AIOS. The Mission Control app (apps/mission-control/), Mission Control and the operator read this file. 'agent' is 'basic' (the base skills) or the id of an installed agent pack, shown as a label. Only parts that exist are listed. 'sections' are the items under the part in the sidebar; their names follow the folders. Work data lives in the root folders (content/, ads/, sales/, projects/, finance/), code in apps/. 'data' names the work folder of an app.",
   "version": 1,
   "modules": [
     {

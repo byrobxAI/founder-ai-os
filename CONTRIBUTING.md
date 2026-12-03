@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for wanting to help. In this first version Founder AI OS takes **issues and ideas**, not code pull requests yet.
+Thanks for wanting to help. In this first version Founder AIOS takes **issues and ideas**, not code pull requests yet.
 
 - **Bugs:** open an issue with the bug template. Say what you did, what you expected, what happened, and your
   operating system and Node version. Never paste API keys or your own data.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Installer of Founder AI OS.
+"""Installer of Founder AIOS.
 
 Run it once in the folder you cloned:  python3 install.py
 
@@ -97,7 +97,6 @@ def copy_pack(pack, man, dry):
     pid, base = pack["id"], ROOT / "packs" / pack["id"]
     lines = _remove_copies(pid, man, dry)
     lines = [l.replace("removed", "refresh") for l in lines]
-    owned = {r for rels in man.values() for r in rels}
     copies = []
     team = base / pack["worker"] if pack.get("worker") else None
     sources = [("skills", base / "skills")]
@@ -113,8 +112,9 @@ def copy_pack(pack, man, dry):
                 continue  # the lead's instructions become the team rules; the operator is the main session
             dst = ROOT / ".claude" / kind / item.name
             rel = str(dst.relative_to(ROOT))
-            if dst.exists() and rel not in owned:
-                lines.append(f"    skipped {rel}: a file with that name is already there (yours or another pack's)")
+            if dst.exists():  # our own old copies were removed above: what is left is yours or another pack's
+                who = next((p for p, rels in man.items() if rel in rels), None)
+                lines.append(f"    skipped {rel}: already there (" + (f"from {who}" if who else "yours") + ")")
                 continue
             if not dry:
                 dst.parent.mkdir(parents=True, exist_ok=True)
@@ -130,7 +130,7 @@ def copy_pack(pack, man, dry):
         mods = {m["id"]: m for m in json.loads((ROOT / "modules.json").read_text(encoding="utf-8")).get("modules", [])}
         paths = sorted({f"{mods[m]['path']}**" for m in pack.get("modules", []) if m in mods}
                        | {f"{mods[m]['data']}**" for m in pack.get("modules", []) if mods.get(m, {}).get("data")}
-                       | {f"{m}/**" for m in pack.get("modules", [])})
+                       | {f"{m}/**" for m in pack.get("modules", [])} | {f"packs/{pid}/**"})
         body = "\n\n".join(re.sub(r"^---\n.*?\n---\n", "", f.read_text(encoding="utf-8"), flags=re.S).strip() for f in rules)
         dst = ROOT / ".claude" / "rules" / f"pack-{pid}.md"
         text = ("---\npaths:\n" + "".join(f"  - \"{p}\"\n" for p in paths) + "---\n\n"
@@ -201,18 +201,18 @@ def register_packs(modules_doc, remove=None, dry=False):
     if changed and not dry:
         (ROOT / "modules.json").write_text(json.dumps(modules_doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     if not packs and not remove:
-        lines.append("  none (Founder AI OS works fully without; the operator uses the base skills)")
+        lines.append("  none (Founder AIOS works fully without; the operator uses the base skills)")
     return lines
 
 
 def main():
-    a = argparse.ArgumentParser(description="Install Founder AI OS in this folder.")
+    a = argparse.ArgumentParser(description="Install Founder AIOS in this folder.")
     a.add_argument("--with-api", action="store_true", help="also run npm install in the apps (Claude API key route)")
     a.add_argument("--remove-pack", metavar="ID", help="set the parts of this agent pack back to basic")
     a.add_argument("--dry", action="store_true", help="show what would happen, change nothing")
     args = a.parse_args()
 
-    print(f"Founder AI OS {VERSION}\n")
+    print(f"Founder AIOS {VERSION}\n")
     if sys.version_info < (3, 8):
         sys.exit("Python 3.8 or newer is needed.")
     results = [check("Python", [sys.executable, "--version"], (3, 8)),

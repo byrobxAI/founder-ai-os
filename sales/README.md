@@ -28,7 +28,7 @@ Claude Code reads and changes the same file with the skills in `skills/`. Nothin
 
 The app writes a starting point to `drafts/<date>-<company>-<id>.md` with `status: draft`. Ask Claude Code to
 tailor it (skill `outreach-draft`). The draft shows up in Approve. Approve sets `status: approved`: you then send
-it yourself, from your own mail or DM. Founder AI OS never sends a message.
+it yourself, from your own mail or DM. Founder AIOS never sends a message.
 
 ## Format of leads.json
 

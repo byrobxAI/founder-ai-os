@@ -29,9 +29,9 @@ const hasAI = () => ai.provider !== 'none';
 // tasks whose skill comes with an agent pack: without the skill the button stays off and says so (no hidden rules)
 const TASK_SKILL = { hooks: 'hook-writer', caption: 'caption-writer', cleanup: 'cleanup', review: 'post-reviewer', slides: 'carousel-writer', ideas: 'month-ideas' };
 const hasSkill = (kind) => !ai.skills || ai.skills[TASK_SKILL[kind]] !== false;
-const packText = 'Needs the Content team, an agent pack. Add it to the packs folder and it works here.';
-// Founder AI OS opens this app with ?hints=1 while add-on hints are on: then one link to the team, next to the task
-const teamLink = () => (qs.get('hints') === '1' ? [' ', el('a', { href: 'https://byrobxai.com/teams?ref=founder-ai-os', target: '_blank', rel: 'noopener', class: 'team-link' }, 'See the Content team')] : []);
+const packText = 'Part of the Founder AIOS Agent Pack. Add it to the packs folder and it works here.';
+// Founder AIOS opens this app with ?hints=1 while add-on hints are on: then one link to the Agent Pack, next to the task
+const teamLink = () => (qs.get('hints') === '1' ? [' ', el('a', { href: 'https://byrobxai.com/agent-pack?ref=founder-aios', target: '_blank', rel: 'noopener', class: 'team-link' }, 'See the Agent Pack')] : []);
 const canRun = (kind) => hasAI() && hasSkill(kind);
 
 // default: this month, or the next one if less than a week is left

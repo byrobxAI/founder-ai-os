@@ -5,7 +5,7 @@ Hard to undo or visible to others  -> "ask"   (the founder decides, in the sessi
 Never allowed                      -> "deny"
 Everything else                    -> no verdict, the normal permissions apply.
 
-With a team.json in the root folder (Company AI OS and other team setups) the gate also checks roles:
+With a team.json in the root folder (Company AIOS and other team setups) the gate also checks roles:
 protected folders (for example sales/ and finance/) only for the roles listed there, and approving a task only for
 roles with "approve". Who you are: the AIOS_USER environment variable, else `git config user.email`.
 Note: a hook is a working agreement, not security. Whoever has the folder can read the files. For a hard wall,

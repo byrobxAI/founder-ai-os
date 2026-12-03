@@ -1,13 +1,13 @@
-# Founder AI OS
+# Founder AIOS
 
 by byrobxAI · version 0.14 · MIT · [byrobxai.com](https://byrobxai.com)
 
-Founder AI OS is an operating system for running your company with Claude Code. It gives you a company brain that
+Founder AIOS is an operating system for running your company with Claude Code. It gives you a company brain that
 remembers what is true, an operator that plans the work and does it itself, a work graph where every task has done
 checks, hooks that stop anything from going out without your yes, a daily Mission Control, one approval queue,
 local apps for content and ads, and Sales and Projects for the work itself. Everything runs on your own computer, in plain files you can read.
 
-![Founder AI OS: Today, Approve, Brain, the Content app and dark mode, with the made-up demo company Fernhill Roasters](docs/images/founder-ai-os-tour.gif)
+![Founder AIOS: Today, Approve, Brain, the Content app and dark mode, with the made-up demo company Fernhill Roasters](docs/images/founder-ai-os-tour.gif)
 
 *Demo company Fernhill Roasters is made up (`npm run demo`). Sample photos: public domain, see `NOTICE.md`.*
 
@@ -27,7 +27,7 @@ local apps for content and ads, and Sales and Projects for the work itself. Ever
 | **Projects** (`projects/`) | Table with status, type, next step and progress from tasks; filters and views; Mark delivered in one click; drag on the board. Statuses include Kickoff planned and Ready for delivery |
 | **UI kit** (`apps/ui-kit/`) | The shared look of the apps and Mission Control, light and dark |
 
-Nothing is posted, sent or paid by Founder AI OS. Everything lands as a file or a proposal and waits for your yes.
+Nothing is posted, sent or paid by Founder AIOS. Everything lands as a file or a proposal and waits for your yes.
 
 ## Install in three steps
 
@@ -114,28 +114,29 @@ apps/ui-kit/           shared styles
 packs/                 agent packs you add (empty by default)
 examples/demo/         made-up demo company (npm run demo)
 modules.json           which parts are installed and on
-addons.json            studios and agent teams you can add
+addons.json            studios, the Agent Pack and other AIOS products
 ```
 
 The menu of each app follows these folders, so what you see in the app has the same name on disk.
 
 ## Add-ons
 
-Founder AI OS works fully on its own. Two kinds of add-ons build on it, both listed in `addons.json`:
+Founder AIOS works fully on its own. Two kinds of add-ons build on it, both listed in `addons.json`:
 
 - **Studios** are separate apps that make the work: Design Studio (Visual), Reel Studio (Video), Photo & Video
   Studio (Photo & Video), Avatar Studio (Avatar), Website Studio (Website, with SEO and GEO) and Email Studio
   (Email). Until a studio is installed, its item shows in the Marketing menu, a little lighter, with a small lock and
   a page about what it does. Put the studio folder in `apps/<id>/` and the item becomes a real part of the menu: start
-  it from there (each studio has its own port, and a demo mode when Founder AI OS runs with `--demo`).
-- **Agent teams** are agent packs for one part: content, ads, sales, projects and finance. Put the pack in
-  `packs/<id>/` and run `python3 install.py` (see "Agent packs" above).
-- **Skill packs** add skills without a team, such as the reel edit pack that comes with Reel Studio
+  it from there (each studio has its own port, and a demo mode when Founder AIOS runs with `--demo`).
+- **The Founder AIOS Agent Pack** adds everything your agent needs to run every part of your company: skills,
+  context files, rules and checks for content, ads, sales, projects and finance. Unzip it in this folder (it fills
+  `packs/agent-pack-<part>/`) and run `python3 install.py` (see "Agent packs" above).
+- **Skill packs** add skills only, such as the reel edit pack that comes with Reel Studio
   (`packs/reel-edit/`). `python3 install.py` checks them; they do not change the agent of a part.
 
 Settings > Add-ons shows what is installed and how to add the rest. Links to byrobxai.com only carry
-`?ref=founder-ai-os`. Switch off **Show add-on hints** there and the locked menu items, the hints and the
-"Add a team" card are gone.
+`?ref=founder-aios`. Switch off **Show add-on hints** there and the locked menu items, the hints and the
+Agent Pack card are gone.
 
 ## Your data
 
@@ -155,4 +156,4 @@ Open an issue on GitHub. Security problems: see `SECURITY.md`.
 
 This project is not affiliated with other projects that have a similar name.
 
-Want a full team of specialist agents on top of the operator? Agent packs are on byrobxai.com.
+Want everything your agent needs for every part of your company? The Founder AIOS Agent Pack is on byrobxai.com.

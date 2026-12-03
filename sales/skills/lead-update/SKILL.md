@@ -1,6 +1,6 @@
 ---
 name: lead-update
-description: Basic sales skill of Founder AI OS. Adds leads to sales/leads.json or changes them (stage, label, next action, a logged contact), from a note, a call summary or a list. An agent pack can replace this skill with a fuller version.
+description: Basic sales skill of Founder AIOS. Adds leads to sales/leads.json or changes them (stage, label, next action, a logged contact), from a note, a call summary or a list. An agent pack can replace this skill with a fuller version.
 ---
 
 # lead-update (basic)

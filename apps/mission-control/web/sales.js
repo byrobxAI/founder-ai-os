@@ -1,4 +1,4 @@
-// Sales of Founder AI OS: Overview, Leads (table with columns, filters, views, inline edit, bulk), Pipeline (drag
+// Sales of Founder AIOS: Overview, Leads (table with columns, filters, views, inline edit, bulk), Pipeline (drag
 // between stages) and the lead page with its timeline. Data: sales/leads.json through /api/sales.
 // Outreach drafts only go to Approve as a file. Nothing is ever sent from here.
 import { $, $$, esc, api, toast, head, empty, sec, stat, dialog, icon, route, setQuery, today, plusDays, niceDate, money, store } from './lib.js';

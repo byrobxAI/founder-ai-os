@@ -128,8 +128,8 @@ def main():
                 st = req(port, "/api/state") or {}
                 listed = {x["id"]: x for x in (st.get("addons") or {}).get("studios", [])}
                 mods = {m["id"]: m for m in st.get("modules", [])}
-                teams = {x["id"]: x for x in (st.get("addons") or {}).get("teams", [])}
-                check(teams.get("reel-edit", {}).get("installed") is True, "reel-edit pack detected")
+                packs = {x["id"]: x for x in (st.get("addons") or {}).get("packs", [])}
+                check(packs.get("reel-edit", {}).get("installed") is True, "reel-edit pack detected")
                 for s in studios:
                     sid = s["id"]
                     check(listed.get(sid, {}).get("installed") is True, f"{sid}: detected as installed")

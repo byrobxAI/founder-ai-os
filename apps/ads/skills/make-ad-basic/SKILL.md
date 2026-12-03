@@ -1,6 +1,6 @@
 ---
 name: make-ad-basic
-description: Basic route of Founder AI OS for one ad in Claude Code. One concept from brief to an editable ad.json on the Ads board, with one hook and the check. Use it when the user asks Claude Code to make an ad and no ads pack is installed.
+description: Basic route of Founder AIOS for one ad in Claude Code. One concept from brief to an editable ad.json on the Ads board, with one hook and the check. Use it when the user asks Claude Code to make an ad and no ads pack is installed.
 ---
 
 # make-ad-basic

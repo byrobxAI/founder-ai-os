@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.14.1 (2026-12-03)
+
+- **Name: Founder AIOS.** The product name is written as one word, AIOS. The repository and its links stay as they
+  are.
+- **One Founder AIOS Agent Pack instead of five agent teams.** Everything your agent needs to run every part of your
+  company: skills, context files, rules and checks for content, ads, sales, projects and finance. It installs as one
+  folder per part (`packs/agent-pack-<part>/`); the app sees per part whether it is there.
+- `addons.json` (version 2): `packs` instead of `teams`, and a new `os` list. Settings > Add-ons shows **More AIOS**:
+  Company AIOS (available), Agency AIOS and Commerce AIOS (coming soon). Home > Agents shows one Agent Pack card.
+- Links carry `?ref=founder-aios`.
+
 ## 0.14.0 (2026-12-03)
 
 New architecture: one operator that does the work itself, a work graph with done checks, and hooks that guard

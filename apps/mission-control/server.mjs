@@ -1,4 +1,4 @@
-// Founder AI OS, Mission Control app (apps/mission-control/): one local app with the OS tree in the sidebar (Home, Brain, Marketing, Playbook, Settings).
+// Founder AIOS, Mission Control app (apps/mission-control/): one local app with the OS tree in the sidebar (Home, Brain, Marketing, Playbook, Settings).
 // No dependencies and no database: it reads and writes plain files in this folder. Listens on 127.0.0.1 only.
 //
 //   npm start (root folder)          your own company   http://localhost:4780
@@ -36,20 +36,28 @@ const version = () => readText(path.join(ROOT, 'VERSION')).trim() || '0.0.0';
 const modulesFile = () => readJSON(path.join(ROOT, 'modules.json'), { modules: [] });
 
 // ---------- add-ons ----------
-// addons.json lists the studios and agent teams that can be added. Founder AI OS works fully without them.
-// Installed = the folder is there (a studio in apps/<id>/, a team as packs/<id>/pack.json). Nothing is fetched online.
-const addonsFile = () => readJSON(path.join(ROOT, 'addons.json'), { studios: [], teams: [] });
+// addons.json lists the studios, packs and other AIOS products. Founder AIOS works fully without them.
+// Installed = the folder is there (a studio in apps/<id>/, a pack as packs/<id>/pack.json; {module} in the path means
+// one folder per part, as the Agent Pack has). Nothing is fetched online.
+const addonsFile = () => readJSON(path.join(ROOT, 'addons.json'), { studios: [], packs: [], os: [] });
+const exists = (rel) => { const f = inside(ROOT, rel); return !!f && f !== ROOT && fs.existsSync(f); };
 const isInstalled = (a) => {
   const d = a.detect || {};
-  const f = inside(ROOT, d.type === 'folder' ? path.join(d.path || '', d.file || '') : d.path || '');
-  return !!f && f !== ROOT && fs.existsSync(f);
+  if (!d.path) return false;
+  if (d.path.includes('{module}')) return (a.modules || []).some((m) => exists(d.path.replace('{module}', m)));
+  return exists(d.type === 'folder' ? path.join(d.path, d.file || '') : d.path);
+};
+const installedModules = (a) => {
+  const d = a.detect || {};
+  if (!d.path || !d.path.includes('{module}')) return isInstalled(a) ? a.modules || [] : [];
+  return (a.modules || []).filter((m) => exists(d.path.replace('{module}', m)));
 };
 // add-on hints (menu placeholders, one hint per screen, footer link): on unless switched off in Settings > Add-ons
 const hintsOn = () => (DEMO ? readJSON(path.join(DATA, 'company.json'), {}).addonHints !== false : readJSON(STATE, {}).addonHints !== false);
 function addons() {
   const a = addonsFile();
-  const pick = (x) => ({ ...x, installed: isInstalled(x) });
-  return { site: a.site || '', studios: (a.studios || []).map(pick), teams: (a.teams || []).map(pick) };
+  const pick = (x) => ({ ...x, installed: isInstalled(x), installedModules: installedModules(x) });
+  return { site: a.site || '', studios: (a.studios || []).map(pick), packs: (a.packs || a.teams || []).map(pick), os: a.os || [] };
 }
 // an installed studio becomes a part of the menu like Content and Ads (group and name from addons.json)
 function studioModules() {
@@ -402,7 +410,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, '127.0.0.1', () => {
-  console.log(`Founder AI OS ${version()}${DEMO ? ' (demo, read-only)' : ''}: http://localhost:${PORT}`);
+  console.log(`Founder AIOS ${version()}${DEMO ? ' (demo, read-only)' : ''}: http://localhost:${PORT}`);
 });
 const stop = () => { for (const c of children.values()) c.kill(); process.exit(0); };
 process.on('SIGINT', stop); process.on('SIGTERM', stop);

@@ -171,7 +171,7 @@ to a new computer: install Node.js there, unzip Content OS, and copy your `data`
 
 ## Support
 
-Open an issue on the Founder AI OS repository on GitHub. Include what you see (a screenshot of the text window helps) and whether you use a Mac or Windows.
+Open an issue on the Founder AIOS repository on GitHub. Include what you see (a screenshot of the text window helps) and whether you use a Mac or Windows.
 
 ## Where things are stored
 

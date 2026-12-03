@@ -1,4 +1,4 @@
-/* Workspace theme of Founder AI OS: white cards on warm paper, large page icon and serif title, soft status pills.
+/* Workspace theme of Founder AIOS: white cards on warm paper, large page icon and serif title, soft status pills.
    Load after tokens.css. Light by default, data-theme="dark" for dark, data-variant="product" for Hanken Grotesk. */
 :root {
   --wr-sans: "Hanken Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;

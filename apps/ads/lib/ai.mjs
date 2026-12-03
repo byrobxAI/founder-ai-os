@@ -44,7 +44,7 @@ export function createAI({ root, config, settings, intelligence }) {
   const abs = (p) => path.resolve(root, p);
   const readIf = (p) => { try { return fs.readFileSync(p, 'utf8'); } catch { return null; } };
   // skill lookup: packs/<id>/skills/<name>/SKILL.md first (packsPath is one folder or a list, searched in order;
-  // inside Founder AI OS the app's own packs/, then the root packs/), then the base skills in config.skillsPath
+  // inside Founder AIOS the app's own packs/, then the root packs/), then the base skills in config.skillsPath
   const packDirs = () => [].concat(config().packsPath || 'packs').flatMap((pp) => {
     try { return fs.readdirSync(abs(pp), { withFileTypes: true }).filter((e) => e.isDirectory() && !/^[_.]/.test(e.name) && servesApp(path.join(abs(pp), e.name))).map((e) => e.name).sort().map((n) => path.join(abs(pp), n, 'skills')); } catch { return []; }
   });

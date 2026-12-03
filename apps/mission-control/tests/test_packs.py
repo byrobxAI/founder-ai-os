@@ -118,7 +118,9 @@ def test(pack_src, tmp):
     r = subprocess.run([sys.executable, "install.py", "--remove-pack", pid], cwd=tmp, capture_output=True, text=True)
     mods = {m["id"]: m for m in json.loads((tmp / "modules.json").read_text())["modules"]}
     check(all(mods[m].get("agent") == "basic" for m in pack["modules"] if m in mods), "--remove-pack sets the parts back to basic")
-    check(not any((tmp / c).exists() for c in copies), "--remove-pack removes the copies in .claude/")
+    # a copy with the same name that another installed pack owns (shared skills of a bundle) may stay
+    others = {r for k, rels in (json.loads((tmp / ".claude" / "packs.json").read_text()) if (tmp / ".claude" / "packs.json").exists() else {}).items() if k != pid for r in rels}
+    check(not any((tmp / c).exists() for c in copies if c not in others), "--remove-pack removes the copies in .claude/")
     shutil.move(str(dst), str(tmp / f"_removed-{pid}"))
     subprocess.run([sys.executable, "install.py"], cwd=tmp, capture_output=True, text=True)
 

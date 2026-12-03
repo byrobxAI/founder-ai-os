@@ -1,6 +1,6 @@
 ---
 name: caption-writer
-description: Basic caption writer of Founder AI OS. Writes the caption under the chosen hook for one post, in the company's tone, with one call to action. An agent pack can replace this skill with a fuller version.
+description: Basic caption writer of Founder AIOS. Writes the caption under the chosen hook for one post, in the company's tone, with one call to action. An agent pack can replace this skill with a fuller version.
 ---
 
 # caption-writer (basic)

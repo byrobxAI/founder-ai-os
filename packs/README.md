@@ -1,7 +1,7 @@
 # packs/
 
 Agent packs go here, one folder per pack: `packs/<pack-id>/`. A pack adds skills, rules and checker agents for one
-discipline. The operator (the main session, see `CLAUDE.md`) uses them and still does the work itself: no hand-off. Founder AI OS works fully without any pack.
+discipline. The operator (the main session, see `CLAUDE.md`) uses them and still does the work itself: no hand-off. Founder AIOS works fully without any pack.
 
 ## What a pack folder holds
 
@@ -19,7 +19,7 @@ packs/<pack-id>/
 |---|---|
 | `schema` | format version, now `1` |
 | `id` | equal to the folder name |
-| `name` | shown in the app, for example "Content team by ..." |
+| `name` | shown in the app, for example "Founder AIOS Agent Pack: Content" |
 | `version` | semver |
 | `modules` | the parts of `modules.json` the pack serves (for example `["content"]`); a module that does not exist yet is allowed |
 | `worker` | the team folder inside the pack |

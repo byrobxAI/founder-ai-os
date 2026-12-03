@@ -1,6 +1,6 @@
 ---
 name: project-update
-description: Basic projects skill of Founder AI OS. Adds a project to projects/projects.json, turns a request into tasks, or changes status, next step and deadline. An agent pack can replace this skill with a fuller version.
+description: Basic projects skill of Founder AIOS. Adds a project to projects/projects.json, turns a request into tasks, or changes status, next step and deadline. An agent pack can replace this skill with a fuller version.
 ---
 
 # project-update (basic)

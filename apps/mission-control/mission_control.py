@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mission Control of Founder AI OS. Reads files only, no network.
+"""Mission Control of Founder AIOS. Reads files only, no network.
 
 Collects from this folder: the approval queue (tasks in the work graph that wait for approval or are stuck,
 proposals in the brain, posts ready in Content, outreach drafts in Sales), what was finished in the last 7 days, follow-ups in Sales and deadlines in Projects, the state of

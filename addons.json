@@ -1,7 +1,7 @@
 {
-  "_note": "Add-ons for Founder AI OS: studios (apps that make the work), agent teams and skill packs (packs). Founder AI OS works fully without them. The app reads this file for the menu placeholders, Settings > Add-ons and the hints, and checks 'detect' to see what is installed. Links only carry ?ref=founder-ai-os: no personal data, no telemetry. Turn the hints off in Settings > Add-ons.",
-  "version": 1,
-  "site": "https://byrobxai.com/?ref=founder-ai-os",
+  "_note": "Add-ons for Founder AIOS: studios (apps that make the work), packs (the Agent Pack and skill packs) and other AIOS products. Founder AIOS works fully without them. The app reads this file for the menu placeholders, Settings > Add-ons and the hints, and checks 'detect' to see what is installed ({module} = each part of the pack). 'status' is available or coming-soon. Links only carry ?ref=founder-aios: no personal data, no telemetry. Turn the hints off in Settings > Add-ons.",
+  "version": 2,
+  "site": "https://byrobxai.com/?ref=founder-aios",
   "studios": [
     {
       "id": "design-studio",
@@ -17,7 +17,7 @@
         "Make carousels, single visuals, banners and presentations, every text and image a layer you can edit.",
         "Claude Code makes designs from your brief, and you finish them in the studio."
       ],
-      "url": "https://byrobxai.com/design-studio?ref=founder-ai-os",
+      "url": "https://byrobxai.com/design-studio?ref=founder-aios",
       "detect": {
         "type": "folder",
         "path": "apps/design-studio/",
@@ -48,7 +48,7 @@
         "Edit on your speech: cut silences and slips, captions in many styles.",
         "One project in every format, from 9:16 to 16:9."
       ],
-      "url": "https://byrobxai.com/reel-studio?ref=founder-ai-os",
+      "url": "https://byrobxai.com/reel-studio?ref=founder-aios",
       "detect": {
         "type": "folder",
         "path": "apps/reel-studio/",
@@ -79,7 +79,7 @@
         "Turn an approved still into a short video clip.",
         "Consent records and an AI label in every file you export."
       ],
-      "url": "https://byrobxai.com/photo-video-studio?ref=founder-ai-os",
+      "url": "https://byrobxai.com/photo-video-studio?ref=founder-aios",
       "detect": {
         "type": "folder",
         "path": "apps/photo-video-studio/",
@@ -110,7 +110,7 @@
         "Captions from the voice timing, in your brand style.",
         "Consent records for every voice and face, and an AI label on every video."
       ],
-      "url": "https://byrobxai.com/avatar-studio?ref=founder-ai-os",
+      "url": "https://byrobxai.com/avatar-studio?ref=founder-aios",
       "detect": {
         "type": "folder",
         "path": "apps/avatar-studio/",
@@ -141,7 +141,7 @@
         "SEO and GEO: titles, descriptions and structured data, and answers that AI search can quote.",
         "Claude Code builds and updates the pages; you review every change."
       ],
-      "url": "https://byrobxai.com/website-studio?ref=founder-ai-os",
+      "url": "https://byrobxai.com/website-studio?ref=founder-aios",
       "detect": {
         "type": "folder",
         "path": "apps/website-studio/",
@@ -172,7 +172,7 @@
         "Campaigns and sequences in a block editor, with desktop and mobile preview.",
         "Export by default, or send through your own email tool after your approval."
       ],
-      "url": "https://byrobxai.com/email-studio?ref=founder-ai-os",
+      "url": "https://byrobxai.com/email-studio?ref=founder-aios",
       "detect": {
         "type": "folder",
         "path": "apps/email-studio/",
@@ -190,70 +190,24 @@
       }
     }
   ],
-  "teams": [
+  "packs": [
     {
-      "id": "content-team",
-      "name": "Content team",
+      "id": "agent-pack",
+      "name": "Founder AIOS Agent Pack",
+      "status": "available",
       "modules": [
-        "content"
-      ],
-      "summary": "Specialist agents for content: month plans, hooks, captions, slide text and a check before you approve.",
-      "url": "https://byrobxai.com/teams?ref=founder-ai-os",
-      "detect": {
-        "type": "pack",
-        "path": "packs/content-team/pack.json"
-      }
-    },
-    {
-      "id": "ads-team",
-      "name": "Ads team",
-      "modules": [
-        "ads"
-      ],
-      "summary": "Specialist agents for static ads: concepts, hooks, image prompts, layered ads and an independent check.",
-      "url": "https://byrobxai.com/teams?ref=founder-ai-os",
-      "detect": {
-        "type": "pack",
-        "path": "packs/ads-team/pack.json"
-      }
-    },
-    {
-      "id": "sales-team",
-      "name": "Sales team",
-      "modules": [
-        "sales"
-      ],
-      "summary": "Specialist agents for sales: lead research and scoring, first messages as drafts, call prep and proposals.",
-      "url": "https://byrobxai.com/teams?ref=founder-ai-os",
-      "detect": {
-        "type": "pack",
-        "path": "packs/sales-team/pack.json"
-      }
-    },
-    {
-      "id": "project-team",
-      "name": "Project team",
-      "modules": [
-        "projects"
-      ],
-      "summary": "Specialist agents for projects: planning, budget and capacity, risks, meeting prep and weekly updates.",
-      "url": "https://byrobxai.com/teams?ref=founder-ai-os",
-      "detect": {
-        "type": "pack",
-        "path": "packs/project-team/pack.json"
-      }
-    },
-    {
-      "id": "finance-team",
-      "name": "Finance team",
-      "modules": [
+        "content",
+        "ads",
+        "sales",
+        "projects",
         "finance"
       ],
-      "summary": "Specialist agents for money: draft invoices, expenses, cash flow and the monthly report.",
-      "url": "https://byrobxai.com/teams?ref=founder-ai-os",
+      "summary": "Everything your agent needs to run every part of your company: skills, context files, rules and checks for content, ads, sales, projects and finance.",
+      "install": "unzip it in this folder (it fills packs/agent-pack-<part>/) and run python3 install.py.",
+      "url": "https://byrobxai.com/agent-pack?ref=founder-aios",
       "detect": {
         "type": "pack",
-        "path": "packs/finance-team/pack.json"
+        "path": "packs/agent-pack-{module}/pack.json"
       }
     },
     {
@@ -264,11 +218,34 @@
       "modules": [],
       "summary": "Skills that let Claude Code edit a reel in Reel Studio: cuts, captions, hook text, B-roll, zoom, a quality check and an Instagram-ready package.",
       "install": "comes with Reel Studio: put packs/reel-edit/ next to apps/reel-studio/ and run python3 install.py.",
-      "url": "https://byrobxai.com/reel-studio?ref=founder-ai-os",
+      "url": "https://byrobxai.com/reel-studio?ref=founder-aios",
       "detect": {
         "type": "pack",
         "path": "packs/reel-edit/pack.json"
       }
+    }
+  ],
+  "os": [
+    {
+      "id": "company-aios",
+      "name": "Company AIOS",
+      "status": "available",
+      "summary": "For a company with departments: a Chief of Staff that plans and dispatches, an agent per department, one shared brain and work graph. The Agent Pack is included.",
+      "url": "https://byrobxai.com/company-aios?ref=founder-aios"
+    },
+    {
+      "id": "agency-aios",
+      "name": "Agency AIOS",
+      "status": "coming-soon",
+      "summary": "For agencies: everything in Company AIOS plus client projects, reporting and a client page in the brain.",
+      "url": "https://byrobxai.com/agency-aios?ref=founder-aios"
+    },
+    {
+      "id": "commerce-aios",
+      "name": "Commerce AIOS",
+      "status": "coming-soon",
+      "summary": "For brands that sell online: products, ads, email and customer service around one brain.",
+      "url": "https://byrobxai.com/commerce-aios?ref=founder-aios"
     }
   ]
 }

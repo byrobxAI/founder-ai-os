@@ -1,6 +1,6 @@
 ---
 name: hook-writer
-description: Basic hook writer of Founder AI OS. Writes hook options for one post from the brief, the pillar, the format, the channel and the image, with a short set of fixed rules. An agent pack can replace this skill with a fuller version.
+description: Basic hook writer of Founder AIOS. Writes hook options for one post from the brief, the pillar, the format, the channel and the image, with a short set of fixed rules. An agent pack can replace this skill with a fuller version.
 ---
 
 # hook-writer (basic)

@@ -104,7 +104,7 @@ def clear_active(tid):
 
 
 def main():
-    a = argparse.ArgumentParser(description="Work graph of the AI OS")
+    a = argparse.ArgumentParser(description="Work graph of the AIOS")
     a.add_argument("cmd")
     a.add_argument("id", nargs="?")
     a.add_argument("number", nargs="?")

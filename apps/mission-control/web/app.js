@@ -1,4 +1,4 @@
-// Founder AI OS shell, front-end. Vanilla ES module on the workspace theme of the UI kit (/ui-kit/werkruimte.css).
+// Founder AIOS shell, front-end. Vanilla ES module on the workspace theme of the UI kit (/ui-kit/werkruimte.css).
 // The sidebar is the folder tree of the OS: groups, parts from modules.json, their sections. Nothing is posted or sent.
 import { $, esc, api, toast, route, go, head, empty, sec, stat, icon, illustration, money } from './lib.js';
 import { salesViews } from './sales.js';
@@ -57,9 +57,11 @@ const EXTRA = {
 const ic = (name, cls = '') => (EXTRA[name] ? SVG(EXTRA[name], cls) : icon(name, cls));
 const hints = () => !!(S && S.hints);
 const studios = () => (S.addons && S.addons.studios) || [];
-const teams = () => (S.addons && S.addons.teams) || [];
-const teamFor = (moduleId) => teams().find((t) => t.kind !== 'skills' && (t.modules || []).includes(moduleId));
-// a link to byrobxai.com: opens in a new tab, only ?ref=founder-ai-os in the address (no tracking)
+const packs = () => (S.addons && (S.addons.packs || S.addons.teams)) || [];
+const osList = () => (S.addons && S.addons.os) || [];
+// the pack that adds skills to a part, with installed meaning: installed for that part
+const teamFor = (moduleId) => { const t = packs().find((p) => p.kind !== 'skills' && (p.modules || []).includes(moduleId)); return t && { ...t, installed: (t.installedModules || []).includes(moduleId) }; };
+// a link to byrobxai.com: opens in a new tab, only ?ref=founder-aios in the address (no tracking)
 const outLink = (url, text, cls = 'fa-hint') => `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}${ic('out', 'wr-ic-sm')}</a>`;
 const closed = new Set(JSON.parse((() => { try { return localStorage.getItem('faios-closed') || '[]'; } catch { return '[]'; } })()));
 const saveClosed = () => { try { localStorage.setItem('faios-closed', JSON.stringify([...closed])); } catch {} };
@@ -79,7 +81,7 @@ function sidebar() {
       const secs = m.sections || [];
       if (m.group === 'home' || m.group === 'brain') return secs.map((s) => nav(`${m.id}/${s.id}`, SECTION_ICON[s.id] || 'list', s.name, r.part === m.id && r.section === s.id)).join('');
       const isOpen = !closed.has(`part:${m.id}`);
-      const label = m.agent === 'basic' ? 'basic' : m.agent;
+      const label = m.agent === 'basic' ? 'basic' : String(m.agent).startsWith('agent-pack-') ? 'Agent Pack' : m.agent;
       const partIcon = PART_ICON[m.id] || (m.addon && (studios().find((x) => x.id === m.id)?.menu?.icon)) || 'board';
       return `<div class="wr-disc${isOpen ? '' : ' wr-closed'}" data-part="${esc(m.id)}">
         <button class="wr-nav fa-disc" type="button" aria-expanded="${isOpen}" data-toggle="part:${esc(m.id)}">${icon('chevron', 'wr-tw')}${ic(partIcon)}<span>${esc(m.name)}</span><span class="fa-label">${esc(label)}</span></button>
@@ -89,8 +91,8 @@ function sidebar() {
     return `<div class="wr-grp${gOpen ? '' : ' wr-closed'}"><button class="wr-grp-head" type="button" aria-expanded="${gOpen}" data-toggle="grp:${g.id}"><span class="wr-os-dot" style="background:var(--wr-os-${g.os}-soft);color:var(--wr-os-${g.os})">${icon(g.os)}</span><span>${g.name}</span>${icon('chevron', 'wr-caret')}</button><div class="wr-grp-body">${body}</div></div>`;
   }).join('');
   const theme = document.documentElement.getAttribute('data-theme');
-  return `<aside class="wr-side" aria-label="Founder AI OS">
-    <div class="wr-ws"><span class="wr-ws-mark">${icon('agents')}</span><div><div class="wr-ws-name">${esc(S.company.name || 'Your company')}</div><div class="wr-ws-sub">Founder AI OS ${esc(S.version)}</div></div><button class="wr-iconbtn fa-menu" type="button" aria-label="Menu" aria-expanded="false" data-menu>${icon('list')}</button></div>
+  return `<aside class="wr-side" aria-label="Founder AIOS">
+    <div class="wr-ws"><span class="wr-ws-mark">${icon('agents')}</span><div><div class="wr-ws-name">${esc(S.company.name || 'Your company')}</div><div class="wr-ws-sub">Founder AIOS ${esc(S.version)}</div></div><button class="wr-iconbtn fa-menu" type="button" aria-label="Menu" aria-expanded="false" data-menu>${icon('list')}</button></div>
     <nav class="wr-tree">${tree}
       <div class="wr-grp"><button class="wr-grp-head" type="button" data-toggle="grp:playbook"><span class="wr-os-dot" style="background:var(--wr-moss-soft);color:var(--wr-moss)">${icon('library')}</span><span>Playbook</span>${icon('chevron', 'wr-caret')}</button>
         <div class="wr-grp-body">${nav('playbook/skills', 'agents', 'Skills and agents', r.part === 'playbook' && r.section !== 'context' && r.section !== 'docs')}${nav('playbook/context', 'knowledge', 'Context', r.part === 'playbook' && r.section === 'context')}${nav('playbook/docs', 'notes', 'Docs', r.part === 'playbook' && r.section === 'docs')}</div></div>
@@ -161,7 +163,7 @@ VIEWS['home/approve'] = async (main) => {
 };
 
 VIEWS['home/rhythm'] = async (main) => {
-  main.innerHTML = head('home', 'calendar', 'Week and month', 'One rhythm with five words. You run it in Claude Code, in the root folder of Founder AI OS. This app shows the result.') +
+  main.innerHTML = head('home', 'calendar', 'Week and month', 'One rhythm with five words. You run it in Claude Code, in the root folder of Founder AIOS. This app shows the result.') +
     `<div class="fa-tbl wr-card"><table><thead><tr><th>Command</th><th>When</th><th>What happens</th></tr></thead><tbody>
       <tr><td><code>/today</code></td><td>every morning</td><td>Mission Control page plus a five-point briefing</td></tr>
       <tr><td><code>/week plan</code></td><td>Monday</td><td>your goals become at most eight tasks, sent out after your yes</td></tr>
@@ -216,7 +218,7 @@ async function appView(main, id) {
   const st = m.status || {};
   main.classList.add('fa-full');
   // in demo mode the Content app fills itself with sample items from the demo company's photos (?demo=N tops up to N)
-  // with add-on hints on, the app may show one link to its agent team next to a task that needs it (?hints=1)
+  // with add-on hints on, the app may show one link to the Agent Pack next to a task that needs it (?hints=1)
   const url = (port) => {
     const q = new URLSearchParams();
     if (S.demo && st.demo && id === 'content') q.set('demo', '36');
@@ -228,7 +230,7 @@ async function appView(main, id) {
   main.classList.remove('fa-full');
   if (!m.app) { main.innerHTML = studioInstalled(m); return; }
   main.innerHTML = head('marketing', PART_ICON[id] || 'board', m.name, `${m.name} is its own app in ${m.path}. Start it here, or run npm start in that folder.`) +
-    `<div class="wr-card fa-pad fa-callout">${illustration('sprout')}<div><b>${esc(m.name)} is not running</b><p>Port ${st.port}. ${S.demo && !st.demo ? 'This app has no demo mode: start Founder AI OS without --demo to use it.' : 'Your files stay in this folder. Nothing is posted.'}</p><button class="wr-btn wr-btn-primary" type="button" id="start">${icon('bolt', 'wr-ic-sm')}Start ${esc(m.name)}</button></div></div>`;
+    `<div class="wr-card fa-pad fa-callout">${illustration('sprout')}<div><b>${esc(m.name)} is not running</b><p>Port ${st.port}. ${S.demo && !st.demo ? 'This app has no demo mode: start Founder AIOS without --demo to use it.' : 'Your files stay in this folder. Nothing is posted.'}</p><button class="wr-btn wr-btn-primary" type="button" id="start">${icon('bolt', 'wr-ic-sm')}Start ${esc(m.name)}</button></div></div>`;
   $('#start', main).onclick = async (e) => {
     e.target.disabled = true; e.target.textContent = 'Starting...';
     try { await api(`/api/apps/${id}/start`, { method: 'POST' }); S = await api('/api/state'); render(); }
@@ -255,23 +257,23 @@ VIEWS['playbook/skills'] = async (main) => {
     pb.groups.map((g) => sec(g.name, g.skills.length, `<span class="wr-more"><code>${esc(g.where)}</code></span>`) + skillCards(g.skills)).join('') +
     missingTeamsLine();
 };
-// one quiet line: which parts have a specialist team that is not installed
+// one quiet line: which parts get more skills from a pack that is not installed
 function missingTeamsLine() {
   if (!hints()) return '';
   const names = S.modules.filter((m) => m.enabled && teamFor(m.id) && !teamFor(m.id).installed).map((m) => m.name);
   if (!names.length) return '';
   const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0];
-  return `<p class="fa-note">${outLink(teamFor(S.modules.find((m) => m.name === names[0]).id).url, `More skills for ${list} are part of the agent teams`)}</p>`;
+  return `<p class="fa-note">${outLink(teamFor(S.modules.find((m) => m.name === names[0]).id).url, `More skills for ${list} are part of the ${teamFor(S.modules.find((m) => m.name === names[0]).id).name}`)}</p>`;
 }
 
 // ---------- Home > Agents ----------
 VIEWS['home/agents'] = async (main) => {
   const pb = pbCache = await api('/api/playbook');
-  const open = teams().filter((t) => !t.installed && t.kind !== 'skills');
+  const open = packs().filter((t) => !t.installed && t.kind !== 'skills');
   const add = hints() && open.length
-    ? `<a class="wr-card wr-hov wr-ap fa-addcard" href="${esc(open[0].url)}" target="_blank" rel="noopener"><div class="wr-ap-top"><b class="fa-skill">${icon('plus', 'wr-ic-sm')} Add a team</b>${ic('out', 'wr-ic-sm')}</div><p>A team of specialist agents for one part, on top of the operator. It installs as a folder in <code>packs/</code>.</p><div class="wr-ap-foot"><span class="wr-muted fa-small">byrobxai.com/teams</span></div></a>`
+    ? `<a class="wr-card wr-hov wr-ap fa-addcard" href="${esc(open[0].url)}" target="_blank" rel="noopener"><div class="wr-ap-top"><b class="fa-skill">${icon('plus', 'wr-ic-sm')} ${esc(open[0].name)}</b>${ic('out', 'wr-ic-sm')}</div><p>${esc(open[0].summary)}</p><div class="wr-ap-foot"><span class="wr-muted fa-small">byrobxai.com</span></div></a>`
     : '';
-  main.innerHTML = head('home', 'agents', 'Agents', 'Who does the work. The operator plans and does every task itself, with the skills of the part. An agent pack adds skills and a few checkers for a part.') +
+  main.innerHTML = head('home', 'agents', 'Agents', 'Who does the work. The operator plans and does every task itself, with the skills of the part. The Agent Pack adds skills, context files, rules and checks for every part.') +
     sec('Your agents', pb.agents.length) +
     `<div class="wr-approve-grid">${pb.agents.map((a) => `<article class="wr-card wr-ap"><div class="wr-ap-top"><b class="fa-skill">${esc(a.name)}</b><span class="wr-pill ${(a.label || 'basic') === 'basic' ? 'wr-st-none' : 'wr-st-done'}">${esc(a.label || 'basic')}</span></div><p>${esc(a.description)}</p><div class="wr-ap-foot"><code>${esc(a.path)}</code></div></article>`).join('')}${add}</div>` +
     (pb.packs.length ? sec('Installed packs', pb.packs.length) + `<div class="wr-card fa-rows">${pb.packs.map((p) => `<div class="fa-row">${icon('agents')}<span><b>${esc(p.name)}</b><small>packs/${esc(p.id)}/ · ${esc((p.modules || []).join(', ') || 'all parts')}</small></span><span class="wr-pill wr-st-done">${esc(p.version || 'installed')}</span></div>`).join('')}</div>` : '');
@@ -307,7 +309,7 @@ VIEWS['playbook/docs'] = async (main) => {
   const pb = pbCache = await api('/api/playbook');
   const p = route().params.get('path');
   if (p) { const f = await api(`/api/file?path=${encodeURIComponent(p)}`); main.innerHTML = `<p class="fa-crumbs"><a href="#/playbook/docs">Docs</a> / ${esc(f.path)}</p><article class="wr-card fa-doc">${md(f.text)}</article>`; return; }
-  main.innerHTML = head('home', 'notes', 'Docs', 'How Founder AI OS and its apps work.') +
+  main.innerHTML = head('home', 'notes', 'Docs', 'How Founder AIOS and its apps work.') +
     `<div class="wr-card fa-rows">${pb.docs.map((d) => `<a class="fa-row" href="#/playbook/docs?path=${encodeURIComponent(d.path)}">${icon('notes')}<span><b>${esc(d.name)}</b><small>${esc(d.path)}</small></span></a>`).join('')}</div>`;
 };
 
@@ -319,7 +321,7 @@ VIEWS['settings/integrations'] = async (main) => {
     sec('Integrations', it.items.length) +
     `<div class="wr-card fa-rows">${it.items.map((i) => `<div class="fa-row"><span class="fa-dot ${i.on ? 'on' : ''}" aria-hidden="true"></span><span><b>${esc(i.name)}</b><small>${esc(i.detail)}</small></span><span class="wr-pill ${i.on ? 'wr-st-done' : 'wr-st-none'}">${i.on ? (i.kind === 'Runtime' ? 'Found' : 'Connected') : i.kind === 'Optional' ? 'Not set' : 'Missing'}</span></div>`).join('')}</div>` +
     sec('Parts', '', `<span class="wr-more">modules.json</span>`) +
-    `<div class="wr-card fa-rows">${S.modules.filter((m) => !m.addon).map((m) => `<label class="fa-row"><span>${icon(PART_ICON[m.id] || 'board')}</span><span><b>${esc(m.name)}</b><small>${esc(m.path)} · agent: ${esc(m.agent)}</small></span>${m.group === 'home' || m.group === 'brain' ? '<span class="wr-muted fa-small">always on</span>' : `<input type="checkbox" role="switch" data-mod="${esc(m.id)}" ${m.enabled ? 'checked' : ''} ${S.demo ? 'disabled' : ''}>`}</label>`).join('')}</div>` +
+    `<div class="wr-card fa-rows">${S.modules.filter((m) => !m.addon).map((m) => `<label class="fa-row"><span>${icon(PART_ICON[m.id] || 'board')}</span><span><b>${esc(m.name)}</b><small>${esc(m.path)} · agent: ${esc(String(m.agent).startsWith('agent-pack-') ? 'Agent Pack' : m.agent)}</small></span>${m.group === 'home' || m.group === 'brain' ? '<span class="wr-muted fa-small">always on</span>' : `<input type="checkbox" role="switch" data-mod="${esc(m.id)}" ${m.enabled ? 'checked' : ''} ${S.demo ? 'disabled' : ''}>`}</label>`).join('')}</div>` +
     sec('Money', '', `<span class="wr-more">used by Sales now, Finance later</span>`) +
     `<form class="wr-card fa-pad fa-form fa-grid" id="money"><label class="fa-fld"><span>Base currency</span><select name="currency" ${S.demo ? 'disabled' : ''}><option value="">Choose</option>${S.currencies.map((c) => `<option${c === S.money.currency ? ' selected' : ''}>${c}</option>`).join('')}</select></label>
       <label class="fa-fld"><span>Country and VAT preset</span><select name="country" ${S.demo ? 'disabled' : ''}>${S.vatPresets.map((v) => `<option value="${v.id}"${v.id === S.money.country ? ' selected' : ''}>${esc(v.name)}${v.rate != null ? `, ${v.rate}%` : ''}</option>`).join('')}</select></label>
@@ -346,17 +348,19 @@ const settingsTabs = (active) => `<div class="wr-seg fa-seg fa-tabs" role="tabli
 // ---------- Settings > Add-ons ----------
 VIEWS['settings/addons'] = async (main) => {
   const row = (x, kind) => {
-    const where = kind === 'studio' ? `apps/${x.id}/` : `packs/${x.id}/`;
+    const where = kind === 'studio' ? `apps/${x.id}/` : x.id === 'agent-pack' ? 'packs/agent-pack-<part>/' : `packs/${x.id}/`;
     const how = x.install || (kind === 'studio' ? `put the folder in ${where}.` : `put the folder in ${where} and run python3 install.py.`);
-    const icn = kind === 'studio' ? (x.menu && x.menu.icon) || 'board' : x.kind === 'skills' ? 'library' : 'agents';
+    const icn = kind === 'studio' ? (x.menu && x.menu.icon) || 'board' : kind === 'os' ? 'agents' : x.kind === 'skills' ? 'library' : 'agents';
+    if (kind === 'os') return `<div class="fa-row fa-addon-row">${ic(icn)}<span><b>${esc(x.name)}</b><small>${esc(x.summary)}</small><small>${x.status === 'coming-soon' ? '' : outLink(x.url, 'byrobxai.com', 'fa-hint fa-small')}</small></span><span class="wr-pill ${x.status === 'coming-soon' ? 'wr-st-none' : 'wr-st-done'}">${x.status === 'coming-soon' ? 'Coming soon' : 'Available'}</span></div>`;
     return `<div class="fa-row fa-addon-row">${ic(icn)}<span><b>${esc(x.name)}${kind === 'studio' ? ` <span class="wr-muted fa-small">· ${esc(x.menu.name)}</span>` : x.kind === 'skills' ? ' <span class="wr-muted fa-small">· skill pack</span>' : ''}</b><small>${esc(x.summary)}</small><small>${x.installed ? `Installed in <code>${esc(where)}</code>.` : `Install: ${esc(how)}`} ${x.installed ? '' : outLink(x.url, 'byrobxai.com', 'fa-hint fa-small')}</small></span><span class="wr-pill ${x.installed ? 'wr-st-done' : 'wr-st-none'}">${x.installed ? 'Installed' : 'Not installed'}</span></div>`;
   };
-  main.innerHTML = head('operations', 'settings', 'Settings', 'Studios and agent teams you can add. Founder AI OS works fully without them.') +
+  main.innerHTML = head('operations', 'settings', 'Settings', 'Studios, the Agent Pack and other AIOS products. Founder AIOS works fully without them.') +
     settingsTabs('addons') +
-    `<div class="wr-card fa-rows fa-gap"><label class="fa-row"><span>${ic('lock')}</span><span><b>Show add-on hints</b><small>Menu items with a small lock, one link per screen where a team or studio fits, and the footer link. Off: only this page lists them.</small></span><input type="checkbox" role="switch" data-hints ${hints() ? 'checked' : ''} ${S.demo ? 'disabled' : ''}></label></div>` +
+    `<div class="wr-card fa-rows fa-gap"><label class="fa-row"><span>${ic('lock')}</span><span><b>Show add-on hints</b><small>Menu items with a small lock, one link per screen where the Agent Pack or a studio fits, and the footer link. Off: only this page lists them.</small></span><input type="checkbox" role="switch" data-hints ${hints() ? 'checked' : ''} ${S.demo ? 'disabled' : ''}></label></div>` +
     sec('Studios', studios().length, '<span class="wr-more">apps/</span>') + `<div class="wr-card fa-rows">${studios().map((x) => row(x, 'studio')).join('')}</div>` +
-    sec('Agent teams and skill packs', teams().length, '<span class="wr-more">packs/</span>') + `<div class="wr-card fa-rows">${teams().map((x) => row(x, 'team')).join('')}</div>` +
-    `<p class="wr-muted fa-note">The list comes from <code>addons.json</code>. Links only carry <code>?ref=founder-ai-os</code>; nothing about you or your company leaves this computer.${S.demo ? ' Demo: settings are read-only.' : ''}</p>`;
+    sec('Packs', packs().length, '<span class="wr-more">packs/</span>') + `<div class="wr-card fa-rows">${packs().map((x) => row(x, 'team')).join('')}</div>` +
+    (osList().length ? sec('More AIOS', osList().length) + `<div class="wr-card fa-rows">${osList().map((x) => row(x, 'os')).join('')}</div>` : '') +
+    `<p class="wr-muted fa-note">The list comes from <code>addons.json</code>. Links only carry <code>?ref=founder-aios</code>; nothing about you or your company leaves this computer.${S.demo ? ' Demo: settings are read-only.' : ''}</p>`;
   main.onchange = async (e) => {
     const c = e.target.closest('[data-hints]'); if (!c) return;
     try { await api('/api/hints', { body: { on: c.checked } }); S = await api('/api/state'); render(); }
@@ -369,7 +373,7 @@ function wizard() {
   const marketing = S.modules.filter((m) => m.group === 'marketing' || m.group === 'operations');
   document.getElementById('app').innerHTML = `<main class="fa-wizard"><div class="wr-card fa-wiz">
     <div class="wr-p-icon" style="background:var(--wr-moss-soft);color:var(--wr-moss)">${icon('agents')}</div>
-    <h1 class="wr-p-title">Set up Founder AI OS</h1>
+    <h1 class="wr-p-title">Set up Founder AIOS</h1>
     <p class="wr-p-sub">A few questions. Your answers go into a raw note in your brain; <code>/start</code> in Claude Code turns them into pages. Nothing leaves this computer.</p>
     <form id="wiz" class="fa-form">
       <label for="w-name">Company name</label><input id="w-name" required autocomplete="organization">
@@ -409,7 +413,7 @@ async function render() {
   if (!S.onboarded) return wizard();
   const r = route();
   const root = document.getElementById('app');
-  root.innerHTML = `<div class="wr-shell">${sidebar()}<main class="wr-main"><div class="wr-topbar"><div class="wr-crumbs"><b>${esc(S.company.name || 'Founder AI OS')}</b></div><div class="wr-top-actions">${S.demo ? '<span class="wr-demo-chip">Demo · made-up company, read-only</span>' : ''}</div></div><div class="wr-page" id="view"></div></main></div>`;
+  root.innerHTML = `<div class="wr-shell">${sidebar()}<main class="wr-main"><div class="wr-topbar"><div class="wr-crumbs"><b>${esc(S.company.name || 'Founder AIOS')}</b></div><div class="wr-top-actions">${S.demo ? '<span class="wr-demo-chip">Demo · made-up company, read-only</span>' : ''}</div></div><div class="wr-page" id="view"></div></main></div>`;
   root.querySelector('.wr-side').onclick = (e) => {
     const t = e.target.closest('[data-toggle]');
     if (t) { const k = t.dataset.toggle; closed.has(k) ? closed.delete(k) : closed.add(k); saveClosed(); t.parentElement.classList.toggle('wr-closed'); t.setAttribute('aria-expanded', !closed.has(k)); return; }
@@ -430,7 +434,7 @@ async function render() {
   } catch (err) {
     main.innerHTML = empty('box', err.message);
   }
-  document.title = `${(main.querySelector('h1')?.textContent || 'Founder AI OS')} · Founder AI OS`;
+  document.title = `${(main.querySelector('h1')?.textContent || 'Founder AIOS')} · Founder AIOS`;
 }
 window.addEventListener('hashchange', () => { pbCache = null; render(); });
 S = await api('/api/state');
