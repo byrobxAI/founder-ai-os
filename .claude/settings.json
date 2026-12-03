@@ -4,20 +4,46 @@
       "Read",
       "Glob",
       "Grep",
-      "Write(company-brain/output/**)",
-      "Write(company-brain/proposals/**)",
-      "Edit(company-brain/output/**)",
-      "Bash(python3 tools/mission_control.py:*)",
-      "Bash(python3 .claude/skills/task/scripts/dispatch.py:*)",
+      "Write",
+      "Edit",
+      "Bash(python3 work/task.py:*)",
+      "Bash(python3 apps/mission-control/mission_control.py:*)",
+      "Bash(python3 install.py:*)",
       "Bash(ls:*)",
-      "Bash(find:*)"
+      "Bash(find:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)"
     ],
     "deny": [
-      "Bash(git push:*)",
       "Bash(rm -rf:*)",
       "Bash(sudo:*)",
+      "Bash(git push --force:*)",
       "Read(./**/.env)",
-      "Read(./**/.env.*)"
+      "Read(./**/.env.*)",
+      "Edit(brain/knowledge/**)",
+      "Write(brain/knowledge/**)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Read|Write|Edit|MultiEdit|NotebookEdit|Glob|Grep|mcp__.*",
+        "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/gate.py\"" }]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash|Write|Edit|MultiEdit|NotebookEdit",
+        "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/log.py\"" }]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/done.py\"" }]
+      }
     ]
   }
 }

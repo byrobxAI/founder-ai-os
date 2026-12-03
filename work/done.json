@@ -1,0 +1,51 @@
+{
+  "_note": "Definition of done per kind of work. work/task.py copies the checks into a new task; the Stop hook keeps Claude working until each one has proof (a path or an output). Change the lists to fit your company.",
+  "_default": [
+    "the end product is where the task says (path named)",
+    "nothing external was touched without approval",
+    "short report for the founder: what is ready, what waits"
+  ],
+  "post": [
+    "hook and caption written in the brand voice (brain/knowledge/brand-core/)",
+    "plain-writing check done, no made-up facts or figures",
+    "post saved in the Content app or as a file in content/",
+    "nothing posted: it waits in /approve"
+  ],
+  "ad": [
+    "brief, hook and copy written",
+    "ad.json the Ads app can open, in ads/",
+    "no media bought, nothing uploaded"
+  ],
+  "lead": [
+    "lead in sales/leads.json with stage, next step and date",
+    "source of every fact named"
+  ],
+  "outreach": [
+    "draft in sales/drafts/ with status: draft",
+    "no made-up claims, figures or names",
+    "nothing sent: it waits in /approve"
+  ],
+  "project": [
+    "project in projects/projects.json with status, next step and tasks",
+    "every task has an owner and a date"
+  ],
+  "invoice": [
+    "draft invoice in finance/invoices/ with amounts taken from a source",
+    "VAT and currency follow Settings > Money",
+    "nothing sent, nothing paid"
+  ],
+  "brain": [
+    "raw note in brain/raw/ or proposal in brain/proposals/ with a source",
+    "nothing written directly in brain/knowledge/ or brain/wiki/"
+  ],
+  "review": [
+    "review written in brain/output/ with only real figures",
+    "missing data listed under Missing",
+    "at most three priorities, each with an owner"
+  ],
+  "page": [
+    "page text or code in place, links checked",
+    "build or preview checked locally",
+    "nothing deployed: it waits in /approve"
+  ]
+}

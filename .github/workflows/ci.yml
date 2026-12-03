@@ -27,7 +27,7 @@ jobs:
       - name: Start test
         run: |
           python3 install.py
-          PORT=4780 node shell/server.mjs > /tmp/shell.log 2>&1 &
+          PORT=4780 node apps/mission-control/server.mjs > /tmp/shell.log 2>&1 &
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:4780/api/state > /dev/null && break; sleep 1; done
           curl -sf http://127.0.0.1:4780/ > /dev/null || (cat /tmp/shell.log; exit 1)
           curl -sf http://127.0.0.1:4780/api/state > /dev/null || (cat /tmp/shell.log; exit 1)
@@ -36,21 +36,21 @@ jobs:
           curl -sf http://127.0.0.1:4780/api/playbook > /dev/null || (cat /tmp/shell.log; exit 1)
           curl -sf http://127.0.0.1:4780/api/sales > /dev/null || (cat /tmp/shell.log; exit 1)
           curl -sf http://127.0.0.1:4780/api/projects > /dev/null || (cat /tmp/shell.log; exit 1)
-          PORT=4785 node shell/server.mjs --demo > /tmp/demo.log 2>&1 &
+          PORT=4785 node apps/mission-control/server.mjs --demo > /tmp/demo.log 2>&1 &
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:4785/api/today > /dev/null && break; sleep 1; done
           curl -sf http://127.0.0.1:4785/api/today | grep -q 'count' || (cat /tmp/demo.log; exit 1)
           curl -sf http://127.0.0.1:4785/api/sales | grep -q 'demo-l01' || (cat /tmp/demo.log; exit 1)
           curl -sf http://127.0.0.1:4785/api/projects | grep -q 'demo-p01' || (cat /tmp/demo.log; exit 1)
           curl -sf http://127.0.0.1:4785/api/state | grep -q '"id":"design-studio"' || (cat /tmp/demo.log; exit 1)
           curl -sf http://127.0.0.1:4785/api/state | grep -q '"hints":true' || (cat /tmp/demo.log; exit 1)
-          python3 tools/mission_control.py --json | grep -q 'operations' || exit 1
+          python3 apps/mission-control/mission_control.py --json | grep -q 'operations' || exit 1
           (cd apps/content && PORT=4790 node server.mjs > /tmp/content.log 2>&1 &)
           (cd apps/ads && PORT=4800 node server.mjs > /tmp/ads.log 2>&1 &)
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:4790/ > /dev/null && curl -sf http://127.0.0.1:4800/ > /dev/null && break; sleep 1; done
           curl -sf http://127.0.0.1:4790/ > /dev/null || (cat /tmp/content.log; exit 1)
           curl -sf http://127.0.0.1:4800/api/config > /dev/null || (cat /tmp/ads.log; exit 1)
-          python3 tools/test_packs.py
-          python3 tools/test_addons.py
+          python3 apps/mission-control/tests/test_packs.py
+          python3 apps/mission-control/tests/test_addons.py
       - name: Repository check (brand-free, no secrets, no prices)
         run: node scripts/check-repo.mjs
       - name: Language check (English only)

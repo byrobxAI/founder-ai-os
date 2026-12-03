@@ -8,7 +8,7 @@
   "modules": ["content"],
   "worker": "example-team",
   "lead": "example-lead",
-  "agents": [{ "name": "example-lead", "role": "lead", "runsAs": "main-session" }],
+  "agents": [{ "name": "example-lead", "role": "lead" }],
   "takesOver": { "tasks": ["hooks"], "appSkills": ["hook-writer"] },
   "routes": [{ "module": "content", "worker": "example-team", "lead": "example-lead", "match": ["hook"] }],
   "gates": ["never posts"]

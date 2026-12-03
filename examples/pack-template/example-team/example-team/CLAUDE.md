@@ -1,3 +1,3 @@
 # Example team
 
-Test team of the example pack. The lead `example-lead` runs as the main session. Write in `output/`.
+Test team of the example pack. Write hooks with the hook-writer skill and save them in `content/`.

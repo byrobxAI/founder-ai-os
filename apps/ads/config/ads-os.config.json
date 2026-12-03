@@ -1,6 +1,6 @@
 {
   "_note": "Default settings of Ads OS. Your choices in the setup and in Settings are saved in data/config.local.json. workspace: the folder that holds ads/ and intelligence/ (relative to this folder). Safe zones are in canvas pixels. imageModels: the model names sent to OpenAI and Google. qc: limits of the measured checks.",
-  "workspace": ".",
+  "workspace": "../../ads",
   "skillsPath": "skills",
   "model": "claude-opus-5-5",
   "onboarded": false,

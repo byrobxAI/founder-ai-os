@@ -17,7 +17,7 @@ Run these checks on every text before you deliver it.
    "I hope this helps".
 6. **No long dashes.** Use a comma, a colon or a new sentence.
 7. **Lists only when the items are parallel.** Otherwise write a paragraph.
-8. **The company voice wins.** If `company-brain/knowledge/brand-core/voice.md` is filled in, follow it over
+8. **The company voice wins.** If `brain/knowledge/brand-core/voice.md` is filled in, follow it over
    these defaults.
 
 Deliver the cleaned text only. Do not explain the edits unless asked.

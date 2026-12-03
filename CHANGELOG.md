@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.14.0 (2026-12-03)
+
+New architecture: one operator that does the work itself, a work graph with done checks, and hooks that guard
+what goes out. Your data lives in work folders in the root; the code lives in `apps/`.
+
+- **Operator instead of Chief of Staff and dispatch.** `CLAUDE.md` is the operator: it plans and does the work in
+  the folder it belongs to, with the skills of that part. No hand-off to other agents. Subagents only for heavy
+  reading (`research`) or an independent check (`checker`). `operator/`, `dispatch.py` and the chief-of-staff agent
+  are gone. `/dispatch` and `/status` stay as aliases of `/task` and `/today`.
+- **Work graph** in `work/`: `task.py` (new, start, check, done, stuck, approve, back, list, next) is the only way
+  to change `tasks.json`. `done.json` holds the done checks per kind (post, ad, lead, outreach, project, invoice,
+  brain, review, page). One log per task in `work/log/`.
+- **Hooks** in `.claude/hooks/`: `gate.py` (before a tool: blocks `rm -rf`, `sudo`, force push, direct writes to
+  `brain/knowledge/`, `brain/wiki/` and `work/tasks.json`; asks before push, deploy, publish, payments and MCP
+  actions that send or create), `done.py` (on stop: keeps Claude working until every done check has proof, at most
+  three times, then the task goes to stuck with a question), `log.py` (after a tool: steps in the task log).
+- **Team rules in the gate** when a `team.json` is present: per person which folders are protected and who may
+  approve. Used by Company AI OS, off in Founder AI OS.
+- **New folder map.** `company-brain/` is now `brain/` (its skills and rules moved to the root `.claude/`).
+  `shell/` and `tools/mission_control.py` are now `apps/mission-control/`, `ui-kit/` is `apps/ui-kit/`. New work
+  folders `content/`, `ads/`, `finance/` and `media/`: the Content app keeps its data in `content/`, the Ads app
+  in `ads/`. Run `/start` in the root folder.
+- **Packs** install into `.claude/`: their skills to `.claude/skills/`, their checker agents to `.claude/agents/`,
+  the team's way of working to `.claude/rules/pack-<id>.md` (loaded only in that part). The lead is no longer
+  started as a separate session. `.claude/packs.json` lists the copies; `--remove-pack` removes them.
+- Mission Control reads the work graph: Today shows tasks waiting for approval and stuck, with their question,
+  and what was finished in the last seven days.
+- `/workloop` (new): finishes tasks marked `--auto`, one by one, up to three.
+- Finance: `finance/skills/invoice-draft` (draft invoices as files, never sent).
+- The demo company has a work graph with three tasks instead of dispatch logs.
+
 ## 0.13.1 (2026-12-03)
 
 - Content app 1.3.3: larger views. The Upload Bay on Plan is wider, fills the screen height and has a full screen button, and

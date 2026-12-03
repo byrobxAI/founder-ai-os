@@ -13,7 +13,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const readJSON = (p) => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return {}; } };
 const config = { ...readJSON(path.join(root, 'config', 'ads-os.config.json')), ...readJSON(path.join(root, 'data', 'config.local.json')) };
 const workspace = path.resolve(root, process.env.ADS_OS_WORKSPACE || config.workspace || '.');
-const ADS = path.join(workspace, 'ads');
+const ADS = path.basename(workspace) === 'ads' ? workspace : path.join(workspace, 'ads');
 const TYPES = ['image', 'text', 'logo', 'shape', 'badge'];
 const COLOUR = /^#[0-9a-f]{6}([0-9a-f]{2})?$/i;
 

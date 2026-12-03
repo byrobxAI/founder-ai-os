@@ -1,6 +1,6 @@
 {
   "name": "founder-ai-os",
-  "version": "0.13.1",
+  "version": "0.14.0",
   "private": true,
   "description": "Founder AI OS by byrobxAI: run your company with Claude Code, in plain local files.",
   "license": "MIT",
@@ -9,8 +9,8 @@
     "node": ">=20"
   },
   "scripts": {
-    "start": "node shell/server.mjs",
-    "demo": "node shell/server.mjs --demo",
+    "start": "node apps/mission-control/server.mjs",
+    "demo": "node apps/mission-control/server.mjs --demo",
     "check": "node scripts/check-repo.mjs"
   },
   "repository": {

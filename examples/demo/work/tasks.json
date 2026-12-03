@@ -1,0 +1,62 @@
+{
+  "tasks": [
+    {
+      "id": "demo-001",
+      "kind": "_default",
+      "area": "operations",
+      "goal": "List of webshop products without a photo [Demo]",
+      "owner": "",
+      "auto": true,
+      "status": "done",
+      "from": "week plan",
+      "checks": {
+        "the end product is where the task says (path named)": "work/log/demo-001-price-check.md",
+        "nothing external was touched without approval": "nothing changed in the webshop",
+        "short report for the founder: what is ready, what waits": "two products without a photo, fixed by the founder"
+      },
+      "log": "work/log/demo-001-price-check.md",
+      "approved": null,
+      "created": "@d-4",
+      "updated": "@d-3"
+    },
+    {
+      "id": "demo-002",
+      "kind": "lead",
+      "area": "sales",
+      "goal": "Three office leads from last week, each with a next step [Demo]",
+      "owner": "",
+      "auto": false,
+      "status": "done",
+      "from": "founder request",
+      "checks": {
+        "lead in sales/leads.json with stage, next step and date": "sales/leads.json, three office leads",
+        "source of every fact named": "sources in the notes of each lead"
+      },
+      "log": "work/log/demo-002-office-leads.md",
+      "approved": null,
+      "created": "@d-2",
+      "updated": "@d-2"
+    },
+    {
+      "id": "demo-003",
+      "kind": "post",
+      "area": "content",
+      "goal": "Draft of the December newsletter about the winter blend [Demo]",
+      "owner": "",
+      "auto": false,
+      "status": "waiting-approval",
+      "from": "week plan",
+      "checks": {
+        "hook and caption written in the brand voice (brain/knowledge/brand-core/)": "hook and subject in the brand voice",
+        "plain-writing check done, no made-up facts or figures": "plain-writing done",
+        "post saved in the Content app or as a file in content/": "work/log/demo-003-newsletter.md",
+        "nothing posted: it waits in /approve": "not sent, waits in /approve"
+      },
+      "external": "Send the newsletter to the subscriber list",
+      "log": "work/log/demo-003-newsletter.md",
+      "approved": null,
+      "created": "@d-1",
+      "updated": "@d-1"
+    }
+  ]
+}

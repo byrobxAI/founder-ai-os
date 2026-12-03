@@ -11,7 +11,7 @@ A lead (company, or the path of a draft the app made in `sales/drafts/`).
 
 ## Steps
 
-1. Read the lead in `sales/leads.json`, and `company-brain/knowledge/brand-core/` for voice, offer and audience.
+1. Read the lead in `sales/leads.json`, and `brain/knowledge/brand-core/` for voice, offer and audience.
 2. Write one message: a greeting with the first name, one line on why this company in particular (from the lead's
    notes, sector or source; no made-up facts), one line on what you offer that fits, and one easy question.
    At most 90 words. Plain words, no hype. Use the `plain-writing` skill.

@@ -53,7 +53,7 @@ export function briefText(b) {
 }
 
 export function createStore({ workspace }) {
-  const ADS = path.join(workspace, 'ads');
+  const ADS = path.basename(workspace) === 'ads' ? workspace : path.join(workspace, 'ads');
   fs.mkdirSync(ADS, { recursive: true });
   const conceptDir = (round, concept) => {
     if (!NAME_RE.test(round || '') || !NAME_RE.test(concept || '')) { const e = new Error('invalid round or concept name'); e.status = 400; throw e; }
@@ -109,7 +109,7 @@ export function createStore({ workspace }) {
   function list() {
     const rounds = [];
     for (const r of listDir(ADS)) {
-      if (!r.isDirectory() || !NAME_RE.test(r.name)) continue;
+      if (!r.isDirectory() || !NAME_RE.test(r.name) || r.name === 'intelligence') continue;
       const concepts = [];
       for (const c of listDir(path.join(ADS, r.name))) {
         if (!c.isDirectory() || !NAME_RE.test(c.name)) continue;

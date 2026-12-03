@@ -1,14 +1,11 @@
 ---
 name: task
-description: Rhythm moment Task. Sends one piece of work from the founder to the right worker (the base agent operator, or a team from an installed agent pack), lets it do the work in its own folder and reports the result back. Trigger on '/task', '/dispatch', 'have someone', 'take care of that', 'send this out', or any request that is hands-on work.
+description: Rhythm moment Task. Turns one request of the founder into a task in the work graph and does the work, in the folder of the part with its skills, until every done check is green. No hand-off to other agents. Trigger on '/task', '/dispatch', 'take care of that', 'make a post', 'write a proposal', 'draft an invoice', or any request that is hands-on work.
 ---
 
 # /task
 
 Rhythm: Today · Week · Month · Approve · **Task**.
-
-The Chief of Staff does no hands-on work. He picks the worker, writes a clear task, starts the worker headless
-and reports what is ready.
 
 ```
 /task <what needs to happen>
@@ -16,58 +13,48 @@ and reports what is ready.
 
 ## 1. Route
 
-1. Read `modules.json`. For the area of the request, look at the `agent` field of that module.
-2. If it names a pack (for example `content-team`) and `packs/<pack>/pack.json` exists: take the route in
-   `pack.json` > `routes` whose `module` matches, or whose `match` words fit the request. Run it with
-   `--pack <pack> --module <module>`: the script starts the pack's lead as the main session.
-3. A request outside every module (for example a sales or finance task) also goes to a pack when a route's
-   `match` words fit it. Read the `routes` of every installed pack.
-4. Otherwise: route to `operator`.
-
-| Request is about | Module | Without a pack |
+| Request is about | Folder and skills | Kind (`work/done.json`) |
 |---|---|---|
-| capturing knowledge, a decision, a question about the company, the weekly review | brain | operator |
-| posts, hooks, captions, the content month | content | operator (with the Content app's base skills) |
-| ads, ad copy, an ad concept | ads | operator |
-| tasks, planning, a project | (no module yet) | operator |
-| leads, an invoice draft, an expense | (no module yet) | operator, as a file only |
+| posts, hooks, captions, the content month | `content/`, skills of `apps/content/skills/` and installed packs | `post` |
+| ads, ad copy, an ad concept | `ads/`, skills of `apps/ads/skills/` and installed packs | `ad` |
+| a lead, outreach | `sales/`, `sales/skills/` | `lead`, `outreach` |
+| a project, planning, tasks for others | `projects/`, `projects/skills/` | `project` |
+| an invoice draft, an expense | `finance/`, `finance/skills/` | `invoice` |
+| capture knowledge, a decision, a question about the company | `brain/`, the brain skills (`capture`, `process`, `decision`, `ask`) | `brain` |
+| a page or a site (Website Studio) | the studio in `apps/` | `page` |
+| anything else | the folder that fits | `_default` |
 
-A request that clearly needs a specialist (a full ad matrix, a sales sequence, a VAT return): say in one sentence
-that the operator makes a first version and that a specialist pack would go further. No selling.
+An installed pack (`packs/<id>/pack.json`) adds skills for its part; `install.py` already put them in
+`.claude/skills/`. Use the pack's skill over the base skill with the same purpose.
 
-## 2. Show the plan
-
-More than one task, or costs or external systems involved: show the plan first and wait for approval.
-
-| # | Worker | Task | Depends on |
-|---|---|---|---|
-
-One simple task to one worker may go directly.
-
-## 3. Write the task
-
-3 to 8 lines: what, for whom, which input (paths), which end product and where it goes, size or deadline. Add the
-relevant context from the Company Brain.
-
-## 4. Run
+## 2. Make the task and start it
 
 ```
-python3 .claude/skills/task/scripts/dispatch.py --worker <folder> --slug <short-label> --task "<task>" [--budget 2]
-python3 .claude/skills/task/scripts/dispatch.py --pack <pack-id> [--module <module>] --slug <short-label> --task "<task>"
+python3 work/task.py new --kind <kind> --area <area> --goal "<one line: what exists at the end>" [--from "<plan or request>"]
+python3 work/task.py start <id>
 ```
 
-- Dependent tasks one after the other, passing the result path of the first into the second.
-- Independent tasks at the same time, each in the background.
-- The script starts `claude -p` in the worker's folder (for a pack: with `--agent <lead>`, and the root folder as
-  an extra directory), gives it access to `company-brain/`, blocks external
-  actions (push, curl, ssh, publish, MCP tools) and writes a log in `company-brain/output/dispatch/`.
+A request with several parts (a launch: page, post, email): one task per part, in order. No approval needed to
+start internal work.
 
-## 5. Report back
+## 3. Do it
 
-Per task: what is ready (paths), what is open. Questions from the worker go to the founder word for word; then run
-the task again with the answers. Something lasting: suggest a proposal in `company-brain/proposals/`.
+1. `intake` skill: inputs, end product, where it goes. Essential fact missing: go to step 4, stuck.
+2. Read the brand core in `brain/knowledge/brand-core/` and the skill of the part.
+3. Do the work. Mark each done check with proof: `python3 work/task.py check <id> <n> --proof "<path or output>"`.
+4. Text for other people: `plain-writing`. For an independent read, the `checker` agent.
+
+## 4. Finish
+
+- Internal: `python3 work/task.py done <id>`.
+- Something has to go out: `python3 work/task.py done <id> --external "<what, where>"`. It waits in `/approve`.
+- Stuck after real tries: `python3 work/task.py stuck <id> --question "<one concrete question>"`.
+
+## 5. Report
+
+Per task: what is ready (paths), what waits for approval, a question word for word. Something lasting learned:
+a proposal in `brain/proposals/`.
 
 ## Never
 
-Do the work yourself · send, publish or schedule anything · guess on an open question · route to a worker that is
-not installed.
+Hand the work to another agent · send, publish, pay or schedule · guess on a missing fact.

@@ -10,4 +10,4 @@ Thanks for wanting to help. In this first version Founder AI OS takes **issues a
 - **Security problems:** do not open a public issue. See `SECURITY.md`.
 
 Ground rules: local-first, no telemetry, no required accounts, no network calls without the user's own key,
-nothing is posted or published by the app. Your own data (`company-brain/output/`, `apps/*/data/`, `packs/`) never goes into git.
+nothing is posted or published by the app. Your own data (`brain/output/`, `work/`, `content/`, `ads/`, `apps/*/data/`, `packs/`) never goes into git.

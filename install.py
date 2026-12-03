@@ -7,14 +7,16 @@ What it does:
   1. Checks your machine: Python 3.8 or newer, Node.js 20 or newer (for the apps), Claude Code (the engine).
   2. Creates the working folders that git ignores (your own output and data).
   3. Writes founder-ai-os.json with the version, the date and the modules that are on.
-  4. Registers the agent packs in packs/: reads each packs/<id>/pack.json, checks it, and sets the `agent` field of
-     the modules the pack serves to the pack id in modules.json (the menu then shows the pack as a label).
-     --remove-pack <id> sets those modules back to "basic" (move the folder out of packs/ yourself).
+  4. Installs the agent packs in packs/: reads each packs/<id>/pack.json, checks it, copies the pack's skills to
+     .claude/skills/, its checker agents to .claude/agents/ and its team rules to .claude/rules/pack-<id>.md, so the
+     operator works with them directly. Sets the `agent` field of the modules the pack serves to the pack id (the menu
+     shows it as a label). The copies are listed in .claude/packs.json.
+     --remove-pack <id> removes those copies again (never your own files) and sets the modules back to "basic".
   5. With --with-api: runs `npm install` in each app, for the optional Claude API key route. Without it, the apps
      use Claude Code and need no packages.
   6. Tells you the next three steps.
 
-What it never does: overwrite your files, delete anything, send anything anywhere. Only --with-api uses the network
+What it never does: overwrite your files, delete anything it did not copy itself, send anything anywhere. Only --with-api uses the network
 (npm).
 """
 import argparse, datetime as dt, json, re, shutil, subprocess, sys
@@ -39,7 +41,7 @@ def check(name, cmd, minimum=None):
     return True, f"{name}: {out.splitlines()[0] if out else 'ok'}"
 
 
-PACK_REQUIRED = ["schema", "id", "name", "version", "modules", "worker", "lead", "routes"]
+PACK_REQUIRED = ["schema", "id", "name", "version", "modules"]
 # a skill pack ("type": "skills") only adds skills in skills/: no team folder, no routes, no menu label
 SKILL_PACK_REQUIRED = ["schema", "id", "name", "version"]
 
@@ -70,11 +72,87 @@ def read_packs():
     return found
 
 
+MANIFEST = ROOT / ".claude" / "packs.json"
+
+
+def _manifest():
+    try:
+        return json.loads(MANIFEST.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def _remove_copies(pid, man, dry):
+    out = []
+    for rel in man.pop(pid, []):
+        p = ROOT / rel
+        if p.exists() and not dry:
+            shutil.rmtree(p) if p.is_dir() else p.unlink()
+        out.append(f"    removed {rel}")
+    return out
+
+
+def copy_pack(pack, man, dry):
+    """Copies the skills, checker agents and team rules of one pack to .claude/. Returns lines to print."""
+    pid, base = pack["id"], ROOT / "packs" / pack["id"]
+    lines = _remove_copies(pid, man, dry)
+    lines = [l.replace("removed", "refresh") for l in lines]
+    owned = {r for rels in man.values() for r in rels}
+    copies = []
+    team = base / pack["worker"] if pack.get("worker") else None
+    sources = [("skills", base / "skills")]
+    if team:
+        sources += [("skills", team / ".claude" / "skills"), ("agents", team / ".claude" / "agents")]
+    for kind, src in sources:
+        if not src.exists():
+            continue
+        for item in sorted(src.iterdir()):
+            if item.name.startswith((".", "_")):
+                continue
+            if kind == "agents" and item.stem == pack.get("lead"):
+                continue  # the lead's instructions become the team rules; the operator is the main session
+            dst = ROOT / ".claude" / kind / item.name
+            rel = str(dst.relative_to(ROOT))
+            if dst.exists() and rel not in owned:
+                lines.append(f"    skipped {rel}: a file with that name is already there (yours or another pack's)")
+                continue
+            if not dry:
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copytree(item, dst) if item.is_dir() else shutil.copy2(item, dst)
+            copies.append(rel)
+    rules = []
+    if team and (team / "CLAUDE.md").exists():
+        rules.append(team / "CLAUDE.md")
+    lead = team / ".claude" / "agents" / f"{pack.get('lead')}.md" if team and pack.get("lead") else None
+    if lead and lead.exists():
+        rules.append(lead)
+    if rules:
+        mods = {m["id"]: m for m in json.loads((ROOT / "modules.json").read_text(encoding="utf-8")).get("modules", [])}
+        paths = sorted({f"{mods[m]['path']}**" for m in pack.get("modules", []) if m in mods}
+                       | {f"{mods[m]['data']}**" for m in pack.get("modules", []) if mods.get(m, {}).get("data")}
+                       | {f"{m}/**" for m in pack.get("modules", [])})
+        body = "\n\n".join(re.sub(r"^---\n.*?\n---\n", "", f.read_text(encoding="utf-8"), flags=re.S).strip() for f in rules)
+        dst = ROOT / ".claude" / "rules" / f"pack-{pid}.md"
+        text = ("---\npaths:\n" + "".join(f"  - \"{p}\"\n" for p in paths) + "---\n\n"
+                f"# {pack.get('name', pid)}\n\nRules of this pack for its part. You are still the operator: you do the work "
+                "yourself with these rules and the pack's skills. Wherever the text below says to hand work to another agent, "
+                "do it yourself; use the pack's agents only to check or to read a lot.\n\n" + body + "\n")
+        if not dry:
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_text(text, encoding="utf-8")
+        copies.append(str(dst.relative_to(ROOT)))
+    man[pid] = copies
+    lines.append(f"    {len(copies)} file(s) in .claude/ (skills, agents, rules)")
+    return lines
+
+
 def register_packs(modules_doc, remove=None, dry=False):
     """Sets modules.json 'agent' to the pack id for each module a valid pack serves. Returns lines to print."""
     mods = {m["id"]: m for m in modules_doc.get("modules", [])}
     lines, changed = [], False
+    man = _manifest()
     if remove:
+        lines += _remove_copies(remove, man, dry)
         for m in mods.values():
             if m.get("agent") == remove:
                 m["agent"] = "basic"; changed = True
@@ -91,13 +169,14 @@ def register_packs(modules_doc, remove=None, dry=False):
             lines.append(f"  {pid}: NOT installed: " + "; ".join(problems))
             continue
         lines.append(f"  {pid} {pack.get('version')}: {pack.get('name')}")
+        lines += copy_pack(pack, man, dry)
         if pack.get("type") == "skills":
-            lines.append("    skill pack: its skills in skills/ are available; no part changes its agent")
+            lines.append("    skill pack: no part changes its label")
             continue
         for mid in pack.get("modules", []):
             m = mods.get(mid)
             if not m:
-                lines.append(f"    {mid}: this part is not in modules.json yet; /task still routes this work to {pid}")
+                lines.append(f"    {mid}: this part is not in modules.json yet; its skills are available anyway")
             elif m.get("agent") != pid:
                 if m.get("agent") not in ("basic", None):
                     lines.append(f"    {mid}: was {m.get('agent')}, now {pid}")
@@ -112,10 +191,17 @@ def register_packs(modules_doc, remove=None, dry=False):
         if m.get("agent") not in ("basic", None) and m["agent"] not in present and m["agent"] != remove:
             lines.append(f"  {m['id']}: pack {m['agent']} not found in packs/ -> basic")
             m["agent"] = "basic"; changed = True
+    # copies of a pack whose folder is gone
+    for pid in [k for k in man if k not in {p.get("id") for p, _ in packs}]:
+        lines.append(f"  {pid}: folder gone from packs/, removing its copies")
+        lines += _remove_copies(pid, man, dry)
+    if not dry:
+        MANIFEST.parent.mkdir(parents=True, exist_ok=True)
+        MANIFEST.write_text(json.dumps(man, indent=2) + "\n", encoding="utf-8")
     if changed and not dry:
         (ROOT / "modules.json").write_text(json.dumps(modules_doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     if not packs and not remove:
-        lines.append("  none (Founder AI OS works fully without; the operator takes every task)")
+        lines.append("  none (Founder AI OS works fully without; the operator uses the base skills)")
     return lines
 
 
@@ -138,11 +224,12 @@ def main():
     if not node_ok:
         print("\n  The apps (Content, Ads) need Node.js 20 or newer: https://nodejs.org")
     if not claude_ok:
-        print("\n  Claude Code is the engine of the Chief of Staff and the operator: https://claude.com/claude-code")
+        print("\n  Claude Code is the engine of the operator: https://claude.com/claude-code")
 
-    folders = ["company-brain/output/dispatch", "company-brain/output/mission-control",
-               "company-brain/output/weekly-reviews", "operator/output", "packs", "sales/drafts"]
+    folders = ["brain/output/mission-control", "brain/output/weekly-reviews", "brain/output/week-plans",
+               "work/log", "finance/invoices", "media", "packs", "sales/drafts"]
     modules = json.loads((ROOT / "modules.json").read_text(encoding="utf-8")).get("modules", [])
+    folders[4:4] = [m["data"].rstrip("/") for m in modules if m.get("data") and m.get("enabled", True)]
     print("\nFolders:")
     for f in folders:
         p = ROOT / f
@@ -177,8 +264,8 @@ def main():
     print("""
 Next:
   1. Start the app: `npm start` (http://localhost:4780), or `npm run demo` for a made-up company.
-  2. Open this folder in Claude Code (`claude` in a terminal here). Go into company-brain/ and run /start.
-  3. Back in the root folder, run /today. The app shows the same queue under Home.
+  2. Open this folder in Claude Code (`claude` in a terminal here) and run /start: it fills the brain with you.
+  3. Then /today every morning, and /task for any piece of work. The app shows the same queue under Home.
 """)
 
 

@@ -15,7 +15,7 @@ const PORT = Number(process.env.PORT || 4790);
 // Demo mode (CONTENT_OS_DEMO=1 or CONTENT_OS_DEMO_DIR): local only, for screen recordings. Never writes to the real
 // data: uses demo-data/ by default, and refuses to start if the data folder is data/.
 const DEMO_MODE = process.env.CONTENT_OS_DEMO === '1' || !!process.env.CONTENT_OS_DEMO_DIR;
-const DATA = path.resolve(root, process.env.CONTENT_OS_DATA || (DEMO_MODE ? 'demo-data' : 'data'));
+const DATA = path.resolve(root, process.env.CONTENT_OS_DATA || (DEMO_MODE ? 'demo-data' : '../../content'));
 // sample photos: CONTENT_OS_DEMO_DIR, else the demo company's own photos (examples/demo-company/photos/) if there are any
 const DEMO_PHOTOS = path.join(root, 'examples', 'demo-company', 'photos');
 const DEMO = process.env.CONTENT_OS_DEMO_DIR ? path.resolve(process.env.CONTENT_OS_DEMO_DIR) : (DEMO_MODE && fs.existsSync(DEMO_PHOTOS) ? DEMO_PHOTOS : null);

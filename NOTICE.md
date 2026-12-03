@@ -10,7 +10,7 @@ Two fonts are included, both under the SIL Open Font License 1.1, with the licen
 - **Hanken Grotesk**, Copyright 2021 The Hanken Grotesk Project Authors.
 - **Newsreader**, Copyright 2020 The Newsreader Project Authors.
 
-Places: `apps/content/web/fonts/`, `apps/ads/web/fonts/` and `ui-kit/fonts-ofl/` (with `OFL-*.txt`). The fonts may be used, shared and
+Places: `apps/content/web/fonts/`, `apps/ads/web/fonts/` and `apps/ui-kit/fonts-ofl/` (with `OFL-*.txt`). The fonts may be used, shared and
 changed under the OFL; they may not be sold on their own.
 
 ## Software installed by npm
