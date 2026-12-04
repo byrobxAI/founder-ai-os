@@ -1,8 +1,8 @@
 {
   "name": "founder-ai-os",
-  "version": "0.14.1",
+  "version": "0.15.0",
   "private": true,
-  "description": "Founder AIOS by byrobxAI: run your company with Claude Code, in plain local files.",
+  "description": "AIOS Core by byrobxAI: run your company with Claude Code, in plain local files.",
   "license": "MIT",
   "type": "module",
   "engines": {

@@ -1,6 +1,6 @@
 # Skills
 
-> In Founder AIOS only `static-html-overlay` and `make-ad-basic` come with the base install. The other skills on this page come with an agent pack; without it the app shows those tasks as off, with one line that says why.
+> In AIOS Core only `static-html-overlay` and `make-ad-basic` come with the base install. The other skills on this page come with an agent pack; without it the app shows those tasks as off, with one line that says why.
 
 The skills are the rules Claude follows, in plain language. Ads OS reads them on every request, so an edit applies
 right away. In Claude Code you can use them directly: ask Claude Code to follow a skill.

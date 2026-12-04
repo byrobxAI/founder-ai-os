@@ -1,4 +1,4 @@
-// Shared helpers of the Founder AIOS shell: requests, escaping, toasts, page heads, dialogs, money and dates.
+// Shared helpers of the AIOS Core shell: requests, escaping, toasts, page heads, dialogs, money and dates.
 import { icon, illustration } from '/ui-kit/werkruimte/icons.js';
 export { icon, illustration };
 

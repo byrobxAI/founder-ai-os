@@ -1,4 +1,4 @@
-// Sales and Projects of Founder AIOS: plain local JSON files, no database.
+// Sales and Projects of AIOS Core: plain local JSON files, no database.
 //
 //   sales/leads.json          leads with their timeline (activity)
 //   sales/drafts/*.md         outreach drafts; they show up in Approve and are never sent

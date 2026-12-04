@@ -102,7 +102,7 @@ function osHead(id, name, accent, brief) {
 }
 const btn = (label, onclick, cls = '') => el('button', { class: `osk-btn ${cls}`.trim(), type: 'button', onclick }, label);
 const busy = async (b, label, fn) => { const old = b.textContent; b.disabled = true; b.textContent = label; try { return await fn(); } finally { b.disabled = false; b.textContent = old; } };
-const aiError = (e) => (e.code === 'NO_AI' ? 'No AI connected. Connect Claude Code or add an API key in Settings.' : e.code === 'NO_SKILL' ? 'Part of the Founder AIOS Agent Pack. Add it to the packs folder and it works here. You can always write it yourself.' : e.message);
+const aiError = (e) => (e.code === 'NO_AI' ? 'No AI connected. Connect Claude Code or add an API key in Settings.' : e.code === 'NO_SKILL' ? 'Part of the Agent Pack. Add it to the packs folder and it works here. You can always write it yourself.' : e.message);
 const copy = async (text, what = 'Copied') => { try { await navigator.clipboard.writeText(text); toast(what, 'ok'); } catch { toast('Copy did not work in this browser. Select the text and copy it yourself.', 'warn'); } };
 
 // ---------- data ----------

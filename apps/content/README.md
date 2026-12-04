@@ -67,4 +67,4 @@ Or double-click `Start Content OS.command` (Mac) or `Start Content OS.bat` (Wind
 
 ## License
 
-MIT, see `LICENSE` in the root folder of Founder AIOS. Third-party parts: `NOTICE.md` in the root folder. Changes per version: [CHANGELOG.md](CHANGELOG.md).
+MIT, see `LICENSE` in the root folder of AIOS Core. Third-party parts: `NOTICE.md` in the root folder. Changes per version: [CHANGELOG.md](CHANGELOG.md).

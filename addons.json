@@ -1,11 +1,11 @@
 {
-  "_note": "Add-ons for Founder AIOS: studios (apps that make the work), packs (the Agent Pack and skill packs) and other AIOS products. Founder AIOS works fully without them. The app reads this file for the menu placeholders, Settings > Add-ons and the hints, and checks 'detect' to see what is installed ({module} = each part of the pack). 'status' is available or coming-soon. Links only carry ?ref=founder-aios: no personal data, no telemetry. Turn the hints off in Settings > Add-ons.",
+  "_note": "Add-ons for AIOS Core: the modules of AIOS One (apps that make the work), packs (the Agent Pack and skill packs) and other AIOS products. AIOS Core works fully without them. The app reads this file for the menu placeholders, Settings > Add-ons and the hints, and checks 'detect' to see what is installed ({module} = each part of the pack). 'status' is available or coming-soon. Links only carry ?ref=founder-aios: no personal data, no telemetry. Turn the hints off in Settings > Add-ons.",
   "version": 2,
   "site": "https://byrobxai.com/?ref=founder-aios",
   "studios": [
     {
       "id": "design-studio",
-      "name": "Design Studio",
+      "name": "Visual",
       "menu": {
         "group": "marketing",
         "name": "Visual",
@@ -36,7 +36,7 @@
     },
     {
       "id": "reel-studio",
-      "name": "Reel Studio",
+      "name": "Video",
       "menu": {
         "group": "marketing",
         "name": "Video",
@@ -67,7 +67,7 @@
     },
     {
       "id": "photo-video-studio",
-      "name": "Photo & Video Studio",
+      "name": "Photo & Video",
       "menu": {
         "group": "marketing",
         "name": "Photo & Video",
@@ -98,7 +98,7 @@
     },
     {
       "id": "avatar-studio",
-      "name": "Avatar Studio",
+      "name": "Avatar",
       "menu": {
         "group": "marketing",
         "name": "Avatar",
@@ -129,7 +129,7 @@
     },
     {
       "id": "website-studio",
-      "name": "Website Studio",
+      "name": "Website",
       "menu": {
         "group": "marketing",
         "name": "Website",
@@ -160,7 +160,7 @@
     },
     {
       "id": "email-studio",
-      "name": "Email Studio",
+      "name": "Email",
       "menu": {
         "group": "marketing",
         "name": "Email",
@@ -193,7 +193,7 @@
   "packs": [
     {
       "id": "agent-pack",
-      "name": "Founder AIOS Agent Pack",
+      "name": "Agent Pack",
       "status": "available",
       "modules": [
         "content",

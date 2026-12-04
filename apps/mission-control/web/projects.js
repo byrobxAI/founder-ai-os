@@ -1,4 +1,4 @@
-// Projects of Founder AIOS: Overview, Table (type, next step, progress, inline status), Board (drag between
+// Projects of AIOS Core: Overview, Table (type, next step, progress, inline status), Board (drag between
 // statuses) and the project page (status, Mark delivered, tasks). Data: projects/projects.json through /api/projects.
 import { $, $$, esc, api, toast, head, empty, sec, stat, dialog, icon, route, setQuery, today, plusDays, niceDate, store } from './lib.js';
 

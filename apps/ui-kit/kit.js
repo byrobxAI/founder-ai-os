@@ -1,4 +1,4 @@
-// UI kit of Founder AIOS. Vanilla ES module, no dependencies.
+// UI kit of AIOS Core. Vanilla ES module, no dependencies.
 
 const mq = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 export const reducedMotion = () => mq.matches || document.documentElement.dataset.motion === 'off';

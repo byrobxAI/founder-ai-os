@@ -175,7 +175,7 @@ folders into it.
 
 ## Support
 
-Open an issue on the Founder AIOS repository on GitHub. Include what you see (a screenshot of the text window helps) and whether you use a Mac or Windows.
+Open an issue on the AIOS Core repository on GitHub. Include what you see (a screenshot of the text window helps) and whether you use a Mac or Windows.
 
 ## Where things are stored
 

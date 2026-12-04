@@ -1,6 +1,6 @@
 # Notices
 
-Founder AIOS, by byrobxAI. The license of Founder AIOS itself is in `LICENSE` (MIT). The parts below carry their
+AIOS Core, by byrobxAI. The license of AIOS Core itself is in `LICENSE` (MIT). The parts below carry their
 own license or credit.
 
 ## Fonts
@@ -16,7 +16,7 @@ changed under the OFL; they may not be sold on their own.
 ## Software installed by npm
 
 - `@anthropic-ai/sdk` (optional, only for the Claude API key route), MIT License.
-- Node.js (nodejs.org) and Python (python.org) are needed to run Founder AIOS and are not included.
+- Node.js (nodejs.org) and Python (python.org) are needed to run AIOS Core and are not included.
 
 ## Demo company
 
@@ -48,5 +48,5 @@ not required under CC0; it is given here as a courtesy.
 
 ## Skills
 
-All skills in this repository are own work, written for Founder AIOS. Patterns of AI-sounding text in
+All skills in this repository are own work, written for AIOS Core. Patterns of AI-sounding text in
 `plain-writing` are general knowledge; no text is copied.

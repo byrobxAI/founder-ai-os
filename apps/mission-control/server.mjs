@@ -1,4 +1,4 @@
-// Founder AIOS, Mission Control app (apps/mission-control/): one local app with the OS tree in the sidebar (Home, Brain, Marketing, Playbook, Settings).
+// AIOS Core, Mission Control app (apps/mission-control/): one local app with the OS tree in the sidebar (Home, Brain, Marketing, Playbook, Settings).
 // No dependencies and no database: it reads and writes plain files in this folder. Listens on 127.0.0.1 only.
 //
 //   npm start (root folder)          your own company   http://localhost:4780
@@ -36,7 +36,7 @@ const version = () => readText(path.join(ROOT, 'VERSION')).trim() || '0.0.0';
 const modulesFile = () => readJSON(path.join(ROOT, 'modules.json'), { modules: [] });
 
 // ---------- add-ons ----------
-// addons.json lists the studios, packs and other AIOS products. Founder AIOS works fully without them.
+// addons.json lists the studios, packs and other AIOS products. AIOS Core works fully without them.
 // Installed = the folder is there (a studio in apps/<id>/, a pack as packs/<id>/pack.json; {module} in the path means
 // one folder per part, as the Agent Pack has). Nothing is fetched online.
 const addonsFile = () => readJSON(path.join(ROOT, 'addons.json'), { studios: [], packs: [], os: [] });
@@ -410,7 +410,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, '127.0.0.1', () => {
-  console.log(`Founder AIOS ${version()}${DEMO ? ' (demo, read-only)' : ''}: http://localhost:${PORT}`);
+  console.log(`AIOS Core ${version()}${DEMO ? ' (demo, read-only)' : ''}: http://localhost:${PORT}`);
 });
 const stop = () => { for (const c of children.values()) c.kill(); process.exit(0); };
 process.on('SIGINT', stop); process.on('SIGTERM', stop);
