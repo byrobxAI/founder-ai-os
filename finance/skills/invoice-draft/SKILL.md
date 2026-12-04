@@ -1,6 +1,6 @@
 ---
 name: invoice-draft
-description: Basic finance skill of Founder AIOS. Prepares one draft invoice as a file in finance/invoices/, from a project, a lead that was won or a request, with amounts taken from a source. Never sends. Also adds an expense line to finance/expenses.csv. An agent pack can replace this skill with a fuller version.
+description: Basic finance skill of AIOS Core. Prepares one draft invoice as a file in finance/invoices/, from a project, a lead that was won or a request, with amounts taken from a source. Never sends. Also adds an expense line to finance/expenses.csv. An agent pack can replace this skill with a fuller version.
 ---
 
 # invoice-draft (basic)

@@ -1,6 +1,6 @@
 # Security
 
-Founder AIOS runs on your own computer. There is no server of ours, no account and no telemetry. Your files stay on your
+AIOS Core runs on your own computer. There is no server of ours, no account and no telemetry. Your files stay on your
 machine. API keys you add are stored in local files that git ignores (`data/`, `*.local.json`, `.env`).
 
 ## Reporting a problem

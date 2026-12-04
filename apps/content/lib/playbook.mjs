@@ -46,7 +46,7 @@ export function createPlaybook({ root, config, contextDir, examplesDir, usageFil
   }
 
   // skill folders: packs/<id>/skills/<name>/SKILL.md first, then the basic skills folder.
-  // packsPath is one folder or a list, searched in order (inside Founder AIOS: the app's own packs/, then the root packs/).
+  // packsPath is one folder or a list, searched in order (inside AIOS Core: the app's own packs/, then the root packs/).
   function skillDirs() {
     const out = [];
     const list = [].concat(config().packsPath || 'packs');

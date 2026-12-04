@@ -1,4 +1,4 @@
-/* UI kit of Founder AIOS: shell, panels and controls. */
+/* UI kit of AIOS Core: shell, panels and controls. */
 @import url('tokens.css');
 
 *, *::before, *::after { box-sizing: border-box; }

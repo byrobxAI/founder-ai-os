@@ -1,6 +1,6 @@
 # Demo company: Fernhill Roasters (made up)
 
-Fernhill Roasters does not exist. This folder is the demo of Founder AIOS: a small filled-in brain, a work graph with three tasks,
+Fernhill Roasters does not exist. This folder is the demo of AIOS Core: a small filled-in brain, a work graph with three tasks,
 one proposal, twelve leads, one outreach draft and eight projects, so you can see Today, Approve, Brain, Sales and
 Projects with content before you add your own.
 

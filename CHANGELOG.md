@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.15.0 (2026-12-04)
+
+- **Name: AIOS Core.** This free, open part is now called AIOS Core. AIOS One is the full product with every module;
+  the repository and its links stay as they are.
+- **Modules instead of studios.** The add-ons that make the work are the modules of AIOS One: Visual, Video,
+  Photo & Video, Avatar, Website and Email. Settings > Add-ons lists them under **AIOS One modules**.
+- **Finance in the menu**, under Operations, with its Playbook (skills and docs). The base skill `invoice-draft`
+  stays; no money ever moves from here.
+- The pack is called **Agent Pack**.
+
 ## 0.14.1 (2026-12-03)
 
 - **Name: Founder AIOS.** The product name is written as one word, AIOS. The repository and its links stay as they

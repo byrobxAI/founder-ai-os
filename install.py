@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Installer of Founder AIOS.
+"""Installer of AIOS Core.
 
 Run it once in the folder you cloned:  python3 install.py
 
@@ -201,18 +201,18 @@ def register_packs(modules_doc, remove=None, dry=False):
     if changed and not dry:
         (ROOT / "modules.json").write_text(json.dumps(modules_doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     if not packs and not remove:
-        lines.append("  none (Founder AIOS works fully without; the operator uses the base skills)")
+        lines.append("  none (AIOS Core works fully without; the operator uses the base skills)")
     return lines
 
 
 def main():
-    a = argparse.ArgumentParser(description="Install Founder AIOS in this folder.")
+    a = argparse.ArgumentParser(description="Install AIOS Core in this folder.")
     a.add_argument("--with-api", action="store_true", help="also run npm install in the apps (Claude API key route)")
     a.add_argument("--remove-pack", metavar="ID", help="set the parts of this agent pack back to basic")
     a.add_argument("--dry", action="store_true", help="show what would happen, change nothing")
     args = a.parse_args()
 
-    print(f"Founder AIOS {VERSION}\n")
+    print(f"AIOS Core {VERSION}\n")
     if sys.version_info < (3, 8):
         sys.exit("Python 3.8 or newer is needed.")
     results = [check("Python", [sys.executable, "--version"], (3, 8)),

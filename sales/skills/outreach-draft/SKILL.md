@@ -1,6 +1,6 @@
 ---
 name: outreach-draft
-description: Basic outreach skill of Founder AIOS. Writes or tailors a short first message for one lead as a draft in sales/drafts/, for the founder's approval. Never sends. An agent pack can replace this skill with a fuller version.
+description: Basic outreach skill of AIOS Core. Writes or tailors a short first message for one lead as a draft in sales/drafts/, for the founder's approval. Never sends. An agent pack can replace this skill with a fuller version.
 ---
 
 # outreach-draft (basic)

@@ -1,4 +1,4 @@
-// Founder AIOS shell, front-end. Vanilla ES module on the workspace theme of the UI kit (/ui-kit/werkruimte.css).
+// AIOS Core shell, front-end. Vanilla ES module on the workspace theme of the UI kit (/ui-kit/werkruimte.css).
 // The sidebar is the folder tree of the OS: groups, parts from modules.json, their sections. Nothing is posted or sent.
 import { $, esc, api, toast, route, go, head, empty, sec, stat, icon, illustration, money } from './lib.js';
 import { salesViews } from './sales.js';
@@ -91,8 +91,8 @@ function sidebar() {
     return `<div class="wr-grp${gOpen ? '' : ' wr-closed'}"><button class="wr-grp-head" type="button" aria-expanded="${gOpen}" data-toggle="grp:${g.id}"><span class="wr-os-dot" style="background:var(--wr-os-${g.os}-soft);color:var(--wr-os-${g.os})">${icon(g.os)}</span><span>${g.name}</span>${icon('chevron', 'wr-caret')}</button><div class="wr-grp-body">${body}</div></div>`;
   }).join('');
   const theme = document.documentElement.getAttribute('data-theme');
-  return `<aside class="wr-side" aria-label="Founder AIOS">
-    <div class="wr-ws"><span class="wr-ws-mark">${icon('agents')}</span><div><div class="wr-ws-name">${esc(S.company.name || 'Your company')}</div><div class="wr-ws-sub">Founder AIOS ${esc(S.version)}</div></div><button class="wr-iconbtn fa-menu" type="button" aria-label="Menu" aria-expanded="false" data-menu>${icon('list')}</button></div>
+  return `<aside class="wr-side" aria-label="AIOS Core">
+    <div class="wr-ws"><span class="wr-ws-mark">${icon('agents')}</span><div><div class="wr-ws-name">${esc(S.company.name || 'Your company')}</div><div class="wr-ws-sub">AIOS Core ${esc(S.version)}</div></div><button class="wr-iconbtn fa-menu" type="button" aria-label="Menu" aria-expanded="false" data-menu>${icon('list')}</button></div>
     <nav class="wr-tree">${tree}
       <div class="wr-grp"><button class="wr-grp-head" type="button" data-toggle="grp:playbook"><span class="wr-os-dot" style="background:var(--wr-moss-soft);color:var(--wr-moss)">${icon('library')}</span><span>Playbook</span>${icon('chevron', 'wr-caret')}</button>
         <div class="wr-grp-body">${nav('playbook/skills', 'agents', 'Skills and agents', r.part === 'playbook' && r.section !== 'context' && r.section !== 'docs')}${nav('playbook/context', 'knowledge', 'Context', r.part === 'playbook' && r.section === 'context')}${nav('playbook/docs', 'notes', 'Docs', r.part === 'playbook' && r.section === 'docs')}</div></div>
@@ -163,7 +163,7 @@ VIEWS['home/approve'] = async (main) => {
 };
 
 VIEWS['home/rhythm'] = async (main) => {
-  main.innerHTML = head('home', 'calendar', 'Week and month', 'One rhythm with five words. You run it in Claude Code, in the root folder of Founder AIOS. This app shows the result.') +
+  main.innerHTML = head('home', 'calendar', 'Week and month', 'One rhythm with five words. You run it in Claude Code, in the root folder of AIOS Core. This app shows the result.') +
     `<div class="fa-tbl wr-card"><table><thead><tr><th>Command</th><th>When</th><th>What happens</th></tr></thead><tbody>
       <tr><td><code>/today</code></td><td>every morning</td><td>Mission Control page plus a five-point briefing</td></tr>
       <tr><td><code>/week plan</code></td><td>Monday</td><td>your goals become at most eight tasks, sent out after your yes</td></tr>
@@ -230,7 +230,7 @@ async function appView(main, id) {
   main.classList.remove('fa-full');
   if (!m.app) { main.innerHTML = studioInstalled(m); return; }
   main.innerHTML = head('marketing', PART_ICON[id] || 'board', m.name, `${m.name} is its own app in ${m.path}. Start it here, or run npm start in that folder.`) +
-    `<div class="wr-card fa-pad fa-callout">${illustration('sprout')}<div><b>${esc(m.name)} is not running</b><p>Port ${st.port}. ${S.demo && !st.demo ? 'This app has no demo mode: start Founder AIOS without --demo to use it.' : 'Your files stay in this folder. Nothing is posted.'}</p><button class="wr-btn wr-btn-primary" type="button" id="start">${icon('bolt', 'wr-ic-sm')}Start ${esc(m.name)}</button></div></div>`;
+    `<div class="wr-card fa-pad fa-callout">${illustration('sprout')}<div><b>${esc(m.name)} is not running</b><p>Port ${st.port}. ${S.demo && !st.demo ? 'This app has no demo mode: start AIOS Core without --demo to use it.' : 'Your files stay in this folder. Nothing is posted.'}</p><button class="wr-btn wr-btn-primary" type="button" id="start">${icon('bolt', 'wr-ic-sm')}Start ${esc(m.name)}</button></div></div>`;
   $('#start', main).onclick = async (e) => {
     e.target.disabled = true; e.target.textContent = 'Starting...';
     try { await api(`/api/apps/${id}/start`, { method: 'POST' }); S = await api('/api/state'); render(); }
@@ -287,7 +287,7 @@ function studioPage(x) {
       <div class="fa-studio-body"><h2>${esc(x.name)}</h2>
         <ul class="fa-checks">${(x.lines || []).slice(0, 3).map((l) => `<li>${icon('check', 'wr-ic-sm')}<span>${esc(l)}</span></li>`).join('')}</ul>
         <a class="wr-btn wr-btn-primary" href="${esc(x.url)}" target="_blank" rel="noopener">See ${esc(x.name)} on byrobxai.com${ic('out', 'wr-ic-sm')}</a>
-        <p class="wr-muted fa-small">${esc(x.name)} is a separate app. Put its folder in <code>apps/${esc(x.id)}/</code> and this item becomes ${esc(x.menu.name)} in your menu.</p>
+        <p class="wr-muted fa-small">${esc(x.name)} is a module of AIOS One. Put its folder in <code>apps/${esc(x.id)}/</code> and this item becomes ${esc(x.menu.name)} in your menu.</p>
       </div></section>`;
 }
 // installed studio without a known port: how to start it
@@ -309,7 +309,7 @@ VIEWS['playbook/docs'] = async (main) => {
   const pb = pbCache = await api('/api/playbook');
   const p = route().params.get('path');
   if (p) { const f = await api(`/api/file?path=${encodeURIComponent(p)}`); main.innerHTML = `<p class="fa-crumbs"><a href="#/playbook/docs">Docs</a> / ${esc(f.path)}</p><article class="wr-card fa-doc">${md(f.text)}</article>`; return; }
-  main.innerHTML = head('home', 'notes', 'Docs', 'How Founder AIOS and its apps work.') +
+  main.innerHTML = head('home', 'notes', 'Docs', 'How AIOS Core and its apps work.') +
     `<div class="wr-card fa-rows">${pb.docs.map((d) => `<a class="fa-row" href="#/playbook/docs?path=${encodeURIComponent(d.path)}">${icon('notes')}<span><b>${esc(d.name)}</b><small>${esc(d.path)}</small></span></a>`).join('')}</div>`;
 };
 
@@ -352,12 +352,12 @@ VIEWS['settings/addons'] = async (main) => {
     const how = x.install || (kind === 'studio' ? `put the folder in ${where}.` : `put the folder in ${where} and run python3 install.py.`);
     const icn = kind === 'studio' ? (x.menu && x.menu.icon) || 'board' : kind === 'os' ? 'agents' : x.kind === 'skills' ? 'library' : 'agents';
     if (kind === 'os') return `<div class="fa-row fa-addon-row">${ic(icn)}<span><b>${esc(x.name)}</b><small>${esc(x.summary)}</small><small>${x.status === 'coming-soon' ? '' : outLink(x.url, 'byrobxai.com', 'fa-hint fa-small')}</small></span><span class="wr-pill ${x.status === 'coming-soon' ? 'wr-st-none' : 'wr-st-done'}">${x.status === 'coming-soon' ? 'Coming soon' : 'Available'}</span></div>`;
-    return `<div class="fa-row fa-addon-row">${ic(icn)}<span><b>${esc(x.name)}${kind === 'studio' ? ` <span class="wr-muted fa-small">· ${esc(x.menu.name)}</span>` : x.kind === 'skills' ? ' <span class="wr-muted fa-small">· skill pack</span>' : ''}</b><small>${esc(x.summary)}</small><small>${x.installed ? `Installed in <code>${esc(where)}</code>.` : `Install: ${esc(how)}`} ${x.installed ? '' : outLink(x.url, 'byrobxai.com', 'fa-hint fa-small')}</small></span><span class="wr-pill ${x.installed ? 'wr-st-done' : 'wr-st-none'}">${x.installed ? 'Installed' : 'Not installed'}</span></div>`;
+    return `<div class="fa-row fa-addon-row">${ic(icn)}<span><b>${esc(x.name)}${kind === 'studio' && x.menu.name !== x.name ? ` <span class="wr-muted fa-small">· ${esc(x.menu.name)}</span>` : x.kind === 'skills' ? ' <span class="wr-muted fa-small">· skill pack</span>' : ''}</b><small>${esc(x.summary)}</small><small>${x.installed ? `Installed in <code>${esc(where)}</code>.` : `Install: ${esc(how)}`} ${x.installed ? '' : outLink(x.url, 'byrobxai.com', 'fa-hint fa-small')}</small></span><span class="wr-pill ${x.installed ? 'wr-st-done' : 'wr-st-none'}">${x.installed ? 'Installed' : 'Not installed'}</span></div>`;
   };
-  main.innerHTML = head('operations', 'settings', 'Settings', 'Studios, the Agent Pack and other AIOS products. Founder AIOS works fully without them.') +
+  main.innerHTML = head('operations', 'settings', 'Settings', 'The modules of AIOS One, the Agent Pack and other AIOS products. AIOS Core works fully without them.') +
     settingsTabs('addons') +
     `<div class="wr-card fa-rows fa-gap"><label class="fa-row"><span>${ic('lock')}</span><span><b>Show add-on hints</b><small>Menu items with a small lock, one link per screen where the Agent Pack or a studio fits, and the footer link. Off: only this page lists them.</small></span><input type="checkbox" role="switch" data-hints ${hints() ? 'checked' : ''} ${S.demo ? 'disabled' : ''}></label></div>` +
-    sec('Studios', studios().length, '<span class="wr-more">apps/</span>') + `<div class="wr-card fa-rows">${studios().map((x) => row(x, 'studio')).join('')}</div>` +
+    sec('AIOS One modules', studios().length, '<span class="wr-more">apps/</span>') + `<div class="wr-card fa-rows">${studios().map((x) => row(x, 'studio')).join('')}</div>` +
     sec('Packs', packs().length, '<span class="wr-more">packs/</span>') + `<div class="wr-card fa-rows">${packs().map((x) => row(x, 'team')).join('')}</div>` +
     (osList().length ? sec('More AIOS', osList().length) + `<div class="wr-card fa-rows">${osList().map((x) => row(x, 'os')).join('')}</div>` : '') +
     `<p class="wr-muted fa-note">The list comes from <code>addons.json</code>. Links only carry <code>?ref=founder-aios</code>; nothing about you or your company leaves this computer.${S.demo ? ' Demo: settings are read-only.' : ''}</p>`;
@@ -373,7 +373,7 @@ function wizard() {
   const marketing = S.modules.filter((m) => m.group === 'marketing' || m.group === 'operations');
   document.getElementById('app').innerHTML = `<main class="fa-wizard"><div class="wr-card fa-wiz">
     <div class="wr-p-icon" style="background:var(--wr-moss-soft);color:var(--wr-moss)">${icon('agents')}</div>
-    <h1 class="wr-p-title">Set up Founder AIOS</h1>
+    <h1 class="wr-p-title">Set up AIOS Core</h1>
     <p class="wr-p-sub">A few questions. Your answers go into a raw note in your brain; <code>/start</code> in Claude Code turns them into pages. Nothing leaves this computer.</p>
     <form id="wiz" class="fa-form">
       <label for="w-name">Company name</label><input id="w-name" required autocomplete="organization">
@@ -413,7 +413,7 @@ async function render() {
   if (!S.onboarded) return wizard();
   const r = route();
   const root = document.getElementById('app');
-  root.innerHTML = `<div class="wr-shell">${sidebar()}<main class="wr-main"><div class="wr-topbar"><div class="wr-crumbs"><b>${esc(S.company.name || 'Founder AIOS')}</b></div><div class="wr-top-actions">${S.demo ? '<span class="wr-demo-chip">Demo · made-up company, read-only</span>' : ''}</div></div><div class="wr-page" id="view"></div></main></div>`;
+  root.innerHTML = `<div class="wr-shell">${sidebar()}<main class="wr-main"><div class="wr-topbar"><div class="wr-crumbs"><b>${esc(S.company.name || 'AIOS Core')}</b></div><div class="wr-top-actions">${S.demo ? '<span class="wr-demo-chip">Demo · made-up company, read-only</span>' : ''}</div></div><div class="wr-page" id="view"></div></main></div>`;
   root.querySelector('.wr-side').onclick = (e) => {
     const t = e.target.closest('[data-toggle]');
     if (t) { const k = t.dataset.toggle; closed.has(k) ? closed.delete(k) : closed.add(k); saveClosed(); t.parentElement.classList.toggle('wr-closed'); t.setAttribute('aria-expanded', !closed.has(k)); return; }
@@ -434,7 +434,7 @@ async function render() {
   } catch (err) {
     main.innerHTML = empty('box', err.message);
   }
-  document.title = `${(main.querySelector('h1')?.textContent || 'Founder AIOS')} · Founder AIOS`;
+  document.title = `${(main.querySelector('h1')?.textContent || 'AIOS Core')} · AIOS Core`;
 }
 window.addEventListener('hashchange', () => { pbCache = null; render(); });
 S = await api('/api/state');
